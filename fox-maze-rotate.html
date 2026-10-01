@@ -1,95 +1,101 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Burrow Runner - 10 Level Pipe Puzzle</title>
+
     <style>
-        :root {
-            --board-size: 600px;
-        }
+        
+:root {
+    --board-size: min(
+        92vw,
+        calc(100dvh - 90px)
+    );
+}
 
-        * {
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            user-select: none;
-            box-sizing: border-box;
-        }
 
-        body {
-            background-color: #0f172a;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
-            color: #fff;
-            touch-action: manipulation;
-        }
 
-        /* Top HUD Bar */
-        #hud {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: var(--board-size);
-            max-width: 92vw;
-            margin-bottom: 12px;
-            background: rgba(30, 41, 59, 0.9);
-            padding: 10px 18px;
-            border-radius: 12px;
-            border: 2px solid #334155;
-        }
+body {
+    background-color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 8px;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+    color: #fff;
+    touch-action: manipulation;
+}
 
-        .hud-item {
-            font-size: 15px;
-            font-weight: bold;
-            color: #f8fafc;
-        }
+#hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: var(--board-size);
+    max-width: 100%;
+    margin-bottom: 10px;
+    background: rgba(30, 41, 59, 0.9);
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid #334155;
+    flex-shrink: 0;
+}
 
-        .hud-value {
-            color: #f97316;
-        }
+.hud-item {
+    font-size: 15px;
+    font-weight: bold;
+    color: #f8fafc;
+}
 
-        .timer-warning {
-            color: #ef4444 !important;
-            animation: pulse 0.6s infinite alternate;
-        }
+.hud-value {
+    color: #f97316;
+}
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.15); }
-        }
+.timer-warning {
+    color: #ef4444 !important;
+    animation: pulse 0.6s infinite alternate;
+}
 
-        #game-container {
-            position: relative;
-            width: var(--board-size);
-            height: var(--board-size);
-            max-width: 92vw;
-            max-height: 92vw;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-            border-radius: 20px;
-            overflow: hidden;
-            background-color: #5a3823;
-            border: 4px solid #3d2618;
-        }
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
 
-        /* Grid Layout */
-        #grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            grid-template-rows: repeat(6, 1fr);
-            width: 100%;
-            height: 100%;
-            background-color: #432818;
-        }
+    100% {
+        transform: scale(1.15);
+    }
+}
 
-        .tile {
+/* Game container */
+#game-container {
+    position: relative;
+    width: var(--board-size);
+    height: var(--board-size);
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: none;
+    flex-shrink: 0;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #5a3823;
+    border: 4px solid #3d2618;
+}
+
+#grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    width: 100%;
+    height: 100%;
+    background-color: #432818;
+}
+
+.tile {
     position: relative;
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
 
     background:
         radial-gradient(circle at 30% 25%, rgba(255,255,255,0.08) 0 2px, transparent 3px),
@@ -126,13 +132,13 @@
         inset 0 4px 8px rgba(0,0,0,0.25);
 }
 
-        .tile svg {
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
+.pipe-svg {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
 
-        .pipe-bg {
+.pipe-bg {
     fill: none;
     stroke: #24150c;
     stroke-width: 28;
@@ -162,6 +168,7 @@
         drop-shadow(0 0 5px rgba(255,157,46,0.7))
         drop-shadow(0 3px 2px rgba(0,0,0,0.35));
 }
+
 .tile.just-connected {
     animation: tilePop 0.3s ease-out;
 }
@@ -180,13 +187,76 @@
     }
 }
 
-        .tile-item {
-            font-size: 20px;
-            pointer-events: none;
-            z-index: 10;
-        }
+.tile-item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    z-index: 10;
+}
 
-        #runner-fox {
+.present-item svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.tile-item.present-collecting {
+    animation: presentCollect 0.55s ease-out forwards;
+}
+
+.tile.present-collect-glow {
+    animation: presentTileGlow 0.55s ease-out;
+}
+
+@keyframes presentCollect {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        filter: drop-shadow(0 0 0 rgba(255,215,80,0));
+    }
+
+    35% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.45);
+        filter:
+            drop-shadow(0 0 8px rgba(255,215,80,1))
+            drop-shadow(0 0 16px rgba(255,157,46,0.9));
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+        filter:
+            drop-shadow(0 0 18px rgba(255,215,80,0));
+    }
+}
+
+@keyframes presentTileGlow {
+    0% {
+        box-shadow:
+            inset 0 2px 0 rgba(255,255,255,0.08),
+            inset 0 -4px 8px rgba(0,0,0,0.18);
+    }
+
+    35% {
+        box-shadow:
+            inset 0 2px 0 rgba(255,255,255,0.08),
+            inset 0 -4px 8px rgba(0,0,0,0.18),
+            0 0 18px rgba(255,193,7,0.9);
+    }
+
+    100% {
+        box-shadow:
+            inset 0 2px 0 rgba(255,255,255,0.08),
+            inset 0 -4px 8px rgba(0,0,0,0.18);
+    }
+}
+
+#runner-fox {
     position: absolute;
     width: 72px;
     height: 72px;
@@ -206,7 +276,6 @@
     animation: foxBob 1.2s ease-in-out infinite;
 }
 
-/* Normal cute breathing/bobbing */
 @keyframes foxBob {
     0%, 100% {
         margin-top: 0;
@@ -219,7 +288,6 @@
     }
 }
 
-/* Happy when player makes a useful connection */
 #runner-fox.fox-excited {
     animation: foxExcited 0.45s ease-out;
 }
@@ -242,7 +310,6 @@
     }
 }
 
-/* Slightly confused when a move doesn't help */
 #runner-fox.fox-confused {
     animation: foxConfused 0.4s ease-out;
 }
@@ -269,7 +336,6 @@
     }
 }
 
-/* Big celebration when the puzzle is solved */
 #runner-fox.fox-celebrate {
     animation: foxCelebrate 0.8s ease-out;
 }
@@ -296,78 +362,80 @@
     }
 }
 
-        /* Start/End Markers */
-        .marker {
-            position: absolute;
-            z-index: 20;
-            font-size: 13px;
-            pointer-events: none;
-            background: rgba(15, 23, 42, 0.85);
-            padding: 4px 8px;
-            border-radius: 8px;
-            border: 1px solid #f97316;
-            font-weight: bold;
-        }
+.marker {
+    position: absolute;
+    z-index: 20;
+    font-size: 13px;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid #f97316;
+    font-weight: bold;
+}
 
-        #start-marker { top: 6px; left: 6px; }
-        #end-marker { bottom: 6px; right: 6px; }
+#start-marker {
+    top: 6px;
+    left: 6px;
+}
 
-        /* Overlays */
-        .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(15, 23, 42, 0.95);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 24px;
-        }
+#end-marker {
+    bottom: 6px;
+    right: 6px;
+}
 
-        .overlay h2 {
-            font-size: 28px;
-            color: #f97316;
-            margin: 0 0 10px 0;
-        }
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 23, 42, 0.95);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    overflow: hidden;
+}
 
-        .overlay p {
-            font-size: 15px;
-            color: #cbd5e1;
-            margin: 0 0 12px 0;
-            max-width: 480px;
-            line-height: 1.4;
-        }
+.overlay h2 {
+    font-size: 28px;
+    color: #f97316;
+    margin: 0 0 10px 0;
+}
 
-        .btn {
-            background-color: #ea580c;
-            color: white;
-            border: none;
-            padding: 12px 32px;
-            font-size: 17px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: bold;
-            margin-top: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        }
+.overlay p {
+    font-size: 15px;
+    color: #cbd5e1;
+    margin: 0 0 12px 0;
+    max-width: 480px;
+    line-height: 1.4;
+}
 
-        .btn:hover { background-color: #c2410c; }
+.btn {
+    background-color: #ea580c;
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    font-size: 17px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    margin-top: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
 
-    /* =========================================================
-   FOX DEN TILE
-   ========================================================= */
+.btn:hover {
+    background-color: #c2410c;
+}
 
 .tile.den-tile {
     position: relative;
     overflow: hidden;
-
-    /* Warm sandy cave exterior */
     background:
         radial-gradient(
             ellipse at 50% 52%,
@@ -387,8 +455,6 @@
         0 0 10px rgba(0,0,0,0.35);
 }
 
-
-/* Dark cave opening */
 .tile.den-tile::before {
     content: "";
 
@@ -422,33 +488,22 @@
     pointer-events: none;
 }
 
-
-/* Warm fairy lights inside the den */
 .tile.den-tile::after {
     content: "•  •  •  •  •";
-
     position: absolute;
-
     left: 50%;
     top: 18%;
-
     transform: translateX(-50%);
-
     width: 90%;
-
     text-align: center;
-
     color: #ffd27a;
-
     font-size: 11px;
     letter-spacing: 1px;
-
     text-shadow:
         0 0 4px #ffb84d,
         0 0 8px rgba(255,170,60,0.8);
 
     z-index: 3;
-
     pointer-events: none;
 }
 
@@ -456,61 +511,661 @@
     display: none;
 }
 
-
-/* Keep the pipe above the cave background */
 .tile.den-tile svg {
     position: relative;
     z-index: 2;
 }
+
+.leaderboard-presents {
+    color: #f97316;
+    font-weight: bold;
+}
+
+.leaderboard-name {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #475569;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.leaderboard-name:focus {
+    border-color: #f97316;
+}
+
+.leaderboard-message {
+    min-height: 20px;
+    margin-top: 6px;
+    color: #fbbf24;
+    font-size: 13px;
+}
+
+.leaderboard-list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.leaderboard-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 4px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 14px;
+}
+
+.leaderboard-list li:last-child {
+    border-bottom: 0;
+}
+
+.leaderboard-loading {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.leaderboard-heading {
+    color: #f97316;
+    font-size: 17px;
+    font-weight: bold;
+    margin: 0 0 5px;
+}
+
+.leaderboard-present-icon {
+    width: 24px;
+    height: 24px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.leaderboard-present-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+@media (max-width: 520px) {
+
+    .overlay {
+        padding: 14px;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .overlay h2 {
+        font-size: 23px;
+        margin-bottom: 7px;
+    }
+
+    .overlay p {
+        font-size: 13px;
+        margin-bottom: 8px;
+        line-height: 1.25;
+    }
+
+    .btn {
+        padding: 10px 22px;
+        font-size: 15px;
+        margin-top: 6px;
+    }
+
+    #hud {
+        padding: 7px 9px;
+        margin-bottom: 6px;
+        border-radius: 9px;
+    }
+
+    .hud-item {
+        font-size: 11px;
+    }
+
+    #game-container {
+        border-width: 3px;
+        border-radius: 14px;
+    }
+
+    .leaderboard-box {
+        padding: 9px;
+        margin-top: 6px;
+    }
+
+    .leaderboard-heading {
+        font-size: 15px;
+    }
+
+    .leaderboard-list li {
+        font-size: 12px;
+        padding: 5px 3px;
+    }
+
+    .leaderboard-present-icon {
+        width: 21px;
+        height: 21px;
+    }
+}
+
+@media (max-height: 650px) {
+
+    :root {
+        --board-size: min(
+            92vw,
+            calc(100dvh - 78px)
+        );
+    }
+
+    #hud {
+        padding: 5px 9px;
+        margin-bottom: 5px;
+    }
+
+    .hud-item {
+        font-size: 11px;
+    }
+
+    .overlay {
+        padding: 8px 12px;
+    }
+
+    .overlay h2 {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .overlay p {
+        font-size: 11px;
+        line-height: 1.2;
+        margin-bottom: 5px;
+    }
+
+    .btn {
+        padding: 8px 18px;
+        font-size: 13px;
+        margin-top: 3px;
+    }
+}
+
+@media (max-height: 500px) {
+
+    :root {
+        --board-size: min(
+            88vw,
+            calc(100dvh - 58px)
+        );
+    }
+
+    body {
+        padding: 4px;
+    }
+
+    #hud {
+        padding: 4px 7px;
+        margin-bottom: 4px;
+        border-width: 1px;
+    }
+
+    .hud-item {
+        font-size: 9px;
+    }
+
+    .overlay {
+        padding: 5px 8px;
+    }
+
+    .overlay h2 {
+        font-size: 17px;
+        margin-bottom: 3px;
+    }
+
+    .overlay p {
+        font-size: 9px;
+        line-height: 1.1;
+        margin-bottom: 3px;
+    }
+
+    .btn {
+        padding: 6px 14px;
+        font-size: 11px;
+        margin-top: 2px;
+    }
+}
+
+#game-container {
+    width: var(--board-size);
+    height: var(--board-size);
+}
+
+.present-svg {
+    width: 12px;
+}
     </style>
-</head>
-<body>
+
 
     <div id="hud">
         <div class="hud-item">LEVEL: <span id="level-display" class="hud-value">1 / 10</span></div>
         <div class="hud-item">TIME: <span id="timer-display" class="hud-value">60s</span></div>
         <div class="hud-item">MOVES: <span id="moves-display" class="hud-value">0</span></div>
-        <div class="hud-item">SCORE: <span id="score-display" class="hud-value">0</span></div>
+        <div class="hud-item">PRESENTS: <span id="presents-display" class="hud-value">0</span></div>
     </div>
 
     <div id="game-container">
         <div id="start-marker" class="marker">🚩 Start</div>
-
         <div id="grid"></div>
-
-        <!-- Fox image runner -->
         <img id="runner-fox" src="https://www.thetoyshop.com/medias/Fox-Sitting.png?context=bWFzdGVyfHJvb3R8MTE4OTV8aW1hZ2UvcG5nfGFERTNMMmd3WVM4eE1qZ3hOelF4TmpjNE1UZzFOQzlHYjNnZ0xTQlRhWFIwYVc1bkxuQnVad3wwNzJmNjVlYTJkNjQzZmVjOGZkOWYyMWZhYjUyZDA3Zjk2MTMxYzYzMDU2M2FjZTUxOGM5YzRmM2NlNjgyMjE5" alt="Fox">
 
-        <!-- Start Overlay -->
         <div id="start-screen" class="overlay">
-            <h2>🦊 Burrow Pipe Puzzle</h2>
+            <h2>🦊Fabian’s Den Dash</h2>
             <p>10 levels of subterranean burrow challenges await! Tap tiles to rotate and align the tunnel paths from <b>Start</b> to the <b>Fox Den</b>.</p>
-            <p>🌰 Gather bonus acorns & gems along connected tunnels for big score multipliers!</p>
+            <p><b>🌱 The further you progress, the harder the levels become!</b></p>
+
+            <p><b><svg
+         class="present-svg"
+          viewBox="0 0 64 64"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g id="flat">
+            <rect height="34" style="fill: #7ea82d" width="52" x="6" y="27" />
+            <rect height="4" style="fill: #729c22" width="52" x="6" y="27" />
+            <rect height="12" style="fill: #7ea82d" width="58" x="3" y="15" />
+            <rect height="46" style="fill: #dd4a43" width="12" x="26" y="15" />
+            <path
+              d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <path
+              d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <polygon
+              points="38 36 38 15 26 15 26 37 32 22 38 36"
+              style="fill: #d13e37"
+            />
+            <polygon
+              points="21 42 17 37 10 39 20 15 32 15 21 42"
+              style="fill: #dd4a43"
+            />
+            <polygon
+              points="43 42 47 37 54 39 44 15 32 15 43 42"
+              style="fill: #dd4a43"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-14.645 35.51) rotate(-68.547)"
+              width="9.642"
+              x="13.91"
+              y="27.5"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-5.742 33.641) rotate(-68.973)"
+              width="2.143"
+              x="20.544"
+              y="20"
+            />
+            <rect height="9" style="fill: #95c43b" width="2" x="9" y="49" />
+            <rect height="2" style="fill: #95c43b" width="2" x="9" y="45" />
+          </g>
+        </svg> Collect presents along the burrows!</b><br>
+            Guide the fox through presents along the connected tunnel to collect them.</p>
+
+            <p><svg
+         class="present-svg"
+          viewBox="0 0 64 64"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g id="flat">
+            <rect height="34" style="fill: #7ea82d" width="52" x="6" y="27" />
+            <rect height="4" style="fill: #729c22" width="52" x="6" y="27" />
+            <rect height="12" style="fill: #7ea82d" width="58" x="3" y="15" />
+            <rect height="46" style="fill: #dd4a43" width="12" x="26" y="15" />
+            <path
+              d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <path
+              d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <polygon
+              points="38 36 38 15 26 15 26 37 32 22 38 36"
+              style="fill: #d13e37"
+            />
+            <polygon
+              points="21 42 17 37 10 39 20 15 32 15 21 42"
+              style="fill: #dd4a43"
+            />
+            <polygon
+              points="43 42 47 37 54 39 44 15 32 15 43 42"
+              style="fill: #dd4a43"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-14.645 35.51) rotate(-68.547)"
+              width="9.642"
+              x="13.91"
+              y="27.5"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-5.742 33.641) rotate(-68.973)"
+              width="2.143"
+              x="20.544"
+              y="20"
+            />
+            <rect height="9" style="fill: #95c43b" width="2" x="9" y="49" />
+            <rect height="2" style="fill: #95c43b" width="2" x="9" y="45" />
+          </g>
+        </svg> Present = <b>+1 present</b><br>
+            🦊 Reach the Fox Den = <b>+3 bonus presents</b><br>
+            ⏱️ Every 5 seconds remaining = <b>+1 bonus present</b><br>
+            🏆 Complete all 10 levels = <b>+10 bonus presents</b></p>
+
+            <p><b>Can you complete all 10 levels and collect the most presents?</b></p>
+
             <button class="btn" onclick="initAudio(); playButtonSound(); startGame()">Start 10-Level Campaign</button>
         </div>
 
-        <!-- Intermission Screen -->
         <div id="level-screen" class="overlay" style="display: none;">
             <h2 id="level-title">Tunnel Connected!</h2>
             <p id="level-desc">Great job aligning the burrows!</p>
             <button class="btn" onclick="initAudio(); playButtonSound(); nextLevel()">Next Level</button>
         </div>
 
-        <!-- Game Over Screen -->
         <div id="game-over-screen" class="overlay" style="display: none;">
             <h2>⏰ Time's Up!</h2>
             <p>The burrows remained disconnected before nightfall.</p>
+            <p>Your Presents: <span id="game-over-presents" class="leaderboard-presents">0</span> <svg
+         class="present-svg"
+          viewBox="0 0 64 64"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g id="flat">
+            <rect height="34" style="fill: #7ea82d" width="52" x="6" y="27" />
+            <rect height="4" style="fill: #729c22" width="52" x="6" y="27" />
+            <rect height="12" style="fill: #7ea82d" width="58" x="3" y="15" />
+            <rect height="46" style="fill: #dd4a43" width="12" x="26" y="15" />
+            <path
+              d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <path
+              d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <polygon
+              points="38 36 38 15 26 15 26 37 32 22 38 36"
+              style="fill: #d13e37"
+            />
+            <polygon
+              points="21 42 17 37 10 39 20 15 32 15 21 42"
+              style="fill: #dd4a43"
+            />
+            <polygon
+              points="43 42 47 37 54 39 44 15 32 15 43 42"
+              style="fill: #dd4a43"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-14.645 35.51) rotate(-68.547)"
+              width="9.642"
+              x="13.91"
+              y="27.5"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-5.742 33.641) rotate(-68.973)"
+              width="2.143"
+              x="20.544"
+              y="20"
+            />
+            <rect height="9" style="fill: #95c43b" width="2" x="9" y="49" />
+            <rect height="2" style="fill: #95c43b" width="2" x="9" y="45" />
+          </g>
+        </svg></p>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-heading">🏆 Add Your Presents</div>
+                <p>Choose a display name.</p>
+                <input id="game-over-name" class="leaderboard-name" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Enter a display name">
+                <div id="game-over-leaderboard-message" class="leaderboard-message"></div>
+                <button id="game-over-submit-presents" class="btn" onclick="initAudio(); playButtonSound(); submitLeaderboardPresents('game-over')">🏆 Add My Presents</button>
+            </div>
+
+            <div id="game-over-leaderboard-box" class="leaderboard-box" style="display: none;">
+                <div class="leaderboard-heading">🏆 Top 5 Burrow Runners</div>
+                <div id="game-over-leaderboard-list" class="leaderboard-loading"></div>
+            </div>
+
             <button class="btn" onclick="initAudio(); playButtonSound(); retryLevel()">Try Again</button>
         </div>
 
-        <!-- Win Screen -->
         <div id="win-screen" class="overlay" style="display: none;">
             <h2>Master Burrow Engineer! 🎉</h2>
             <p>You completed all 10 subterranean pipe puzzles!</p>
-            <p>Final Score: <span id="final-score" style="color:#f97316; font-weight:bold;">0</span></p>
+            <p><svg
+         class="present-svg"
+          viewBox="0 0 64 64"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g id="flat">
+            <rect height="34" style="fill: #7ea82d" width="52" x="6" y="27" />
+            <rect height="4" style="fill: #729c22" width="52" x="6" y="27" />
+            <rect height="12" style="fill: #7ea82d" width="58" x="3" y="15" />
+            <rect height="46" style="fill: #dd4a43" width="12" x="26" y="15" />
+            <path
+              d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <path
+              d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <polygon
+              points="38 36 38 15 26 15 26 37 32 22 38 36"
+              style="fill: #d13e37"
+            />
+            <polygon
+              points="21 42 17 37 10 39 20 15 32 15 21 42"
+              style="fill: #dd4a43"
+            />
+            <polygon
+              points="43 42 47 37 54 39 44 15 32 15 43 42"
+              style="fill: #dd4a43"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-14.645 35.51) rotate(-68.547)"
+              width="9.642"
+              x="13.91"
+              y="27.5"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-5.742 33.641) rotate(-68.973)"
+              width="2.143"
+              x="20.544"
+              y="20"
+            />
+            <rect height="9" style="fill: #95c43b" width="2" x="9" y="49" />
+            <rect height="2" style="fill: #95c43b" width="2" x="9" y="45" />
+          </g>
+        </svg> +10 campaign bonus presents!</p>
+            <p>Final Presents: <span id="final-presents" class="leaderboard-presents">0</span> <svg
+         class="present-svg"
+          viewBox="0 0 64 64"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g id="flat">
+            <rect height="34" style="fill: #7ea82d" width="52" x="6" y="27" />
+            <rect height="4" style="fill: #729c22" width="52" x="6" y="27" />
+            <rect height="12" style="fill: #7ea82d" width="58" x="3" y="15" />
+            <rect height="46" style="fill: #dd4a43" width="12" x="26" y="15" />
+            <path
+              d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <path
+              d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <polygon
+              points="38 36 38 15 26 15 26 37 32 22 38 36"
+              style="fill: #d13e37"
+            />
+            <polygon
+              points="21 42 17 37 10 39 20 15 32 15 21 42"
+              style="fill: #dd4a43"
+            />
+            <polygon
+              points="43 42 47 37 54 39 44 15 32 15 43 42"
+              style="fill: #dd4a43"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-14.645 35.51) rotate(-68.547)"
+              width="9.642"
+              x="13.91"
+              y="27.5"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-5.742 33.641) rotate(-68.973)"
+              width="2.143"
+              x="20.544"
+              y="20"
+            />
+            <rect height="9" style="fill: #95c43b" width="2" x="9" y="49" />
+            <rect height="2" style="fill: #95c43b" width="2" x="9" y="45" />
+          </g>
+        </svg></p>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-heading">🏆 Add Your Presents</div>
+                <p>Choose a display name. Please don't use your real name or personal information.</p>
+                <input id="win-name" class="leaderboard-name" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Enter a display name">
+                <div id="win-leaderboard-message" class="leaderboard-message"></div>
+                <button id="win-submit-presents" class="btn" onclick="initAudio(); playButtonSound(); submitLeaderboardPresents('win')">🏆 Add My Presents</button>
+            </div>
+
+            <div id="win-leaderboard-box" class="leaderboard-box" style="display: none;">
+                <div class="leaderboard-heading">🏆 Top 5 Burrow Runners</div>
+                <div id="win-leaderboard-list" class="leaderboard-loading"></div>
+            </div>
+
             <button class="btn" onclick="initAudio(); playButtonSound(); restartGame()">Play Campaign Again</button>
         </div>
     </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            query,
+            orderBy,
+            limit,
+            getDocs,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCgBh3HOE3gLO50a1oHTeDW1D5ORg05WTA",
+            authDomain: "fox-tunnel-scoreboard.firebaseapp.com",
+            projectId: "fox-tunnel-scoreboard",
+            storageBucket: "fox-tunnel-scoreboard.firebasestorage.app",
+            messagingSenderId: "504512306758",
+            appId: "1:504512306758:web:0380e42ffff798e1447447"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.burrowLeaderboard = {
+            submit: async function(name, presents, levelsCompleted) {
+                await addDoc(collection(db, "burrow-runner-leaderboard"), {
+                    name: name,
+                    presents: presents,
+                    levelsCompleted: levelsCompleted,
+                    createdAt: serverTimestamp()
+                });
+            },
+            getTopPresents: async function() {
+                const presentsQuery = query(
+                    collection(db, "burrow-runner-leaderboard"),
+                    orderBy("presents", "desc"),
+                    limit(5)
+                );
+                const snapshot = await getDocs(presentsQuery);
+                return snapshot.docs.map(function(doc) { return doc.data(); });
+            }
+        };
+    </script>
 
     <script>
         const GRID_SIZE = 6;
@@ -524,19 +1179,54 @@
         const levelDisplay = document.getElementById('level-display');
         const timerDisplay = document.getElementById('timer-display');
         const movesDisplay = document.getElementById('moves-display');
-        const scoreDisplay = document.getElementById('score-display');
+        const presentsDisplay = document.getElementById('presents-display');
+        const gameOverPresentsDisplay = document.getElementById('game-over-presents');
+        const finalPresentsDisplay = document.getElementById('final-presents');
 
         let currentLevel = 0;
         let moves = 0;
-        let score = 0;
+        let presents = 0;
         let timeRemaining = 0;
+        let levelCollectedPresents = 0;
         let timerInterval = null;
         let gameActive = false;
         let gridState = [];
+        let leaderboardSubmitted = false;
 
-        /* =========================================================
-   GAME SOUND EFFECTS
-   ========================================================= */
+        const DEN_BONUS_PRESENTS = 3;
+        const CAMPAIGN_BONUS_PRESENTS = 10;
+        const TIME_BONUS_INTERVAL = 5;
+
+        const BLOCKED_WORDS = [
+            'fuck',
+            'shit',
+            'bitch',
+            'cunt',
+            'bastard',
+            'asshole',
+            'arsehole',
+            'dickhead',
+            'motherfucker',
+            'bullshit',
+            'wanker',
+            'tosser',
+            'twat',
+            'prick',
+            'dick',
+            'cock',
+            'pussy',
+            'slut',
+            'whore',
+            'nonce',
+            'paedo',
+            'pedo',
+            'bellend',
+            'knobhead',
+            'bollocks',
+            'bollock',
+            'bugger',
+            'shag'
+        ];
 
 let audioInitialised = false;
 
@@ -546,10 +1236,11 @@ const sounds = {
     disconnect: new Audio('https://www.thetoyshop.com/medias/universfield-computer-mouse-click-02-383961.mp3?context=bWFzdGVyfHJvb3R8MzM3OTJ8dmlkZW8vbXBlZ3xhREV3TDJnek5DOHhNamcxTWpjNE5UQXlNRGsxT0M5MWJtbDJaWEp6Wm1sbGJHUXRZMjl0Y0hWMFpYSXRiVzkxYzJVdFkyeHBZMnN0TURJdE16Z3pPVFl4TG0xd013fGQzMTAwZDQ5NjNhZDc5M2ZhODZhYWJmYjQ1YjdlZmE4ZmNlZTgyMzYzNTVmNjM4Mjg2YWY5MGM3ODhiMGI1ZmM'),
     collect: new Audio('https://www.thetoyshop.com/medias/liecio-collect-points-190037.mp3?context=bWFzdGVyfHJvb3R8MjA4OTh8dmlkZW8vbXBlZ3xhR1pqTDJneU5TOHhNamcxTWpjNE1EazFOemN5Tmk5c2FXVmphVzh0WTI5c2JHVmpkQzF3YjJsdWRITXRNVGt3TURNM0xtMXdNd3xmMWJhY2ZlYjVlMDQ3ZGEzMzRlZDIyYjA4NWExYzM5OGIxZTc3ZmM5YjI1Mjk3MTA5ZWU5MjU0NmEzNmYxNTA1'),
     foxRun: new Audio('https://www.thetoyshop.com/medias/universfield-cartoon-running-footsteps-250962.mp3?context=bWFzdGVyfHJvb3R8MTAzNjgwfHZpZGVvL21wZWd8YUdRMkwyZ3lPQzh4TWpnMU1qYzRNVEU0TnpFd01pOTFibWwyWlhKelptbGxiR1F0WTJGeWRHOXZiaTF5ZFc1dWFXNW5MV1p2YjNSemRHVndjeTB5TlRBNU5qSXViWEF6fDI1ZDBhNmZjOWFmZGQzZGViYWMwZGFlMzAzNjgzNDdjZWEzZDdmN2FmZWE0MjhkNGRlNzc4ZWNiYTgyZDJlY2Y'),
-    levelComplete: new Audio('https://www.thetoyshop.com/medias/universfield-level-complete-143022.mp3?context=bWFzdGVyfHJvb3R8NjI2OTN8dmlkZW8vbXBlZ3xhR0poTDJnNVpDOHhNamcxTWpjNE5EQXpOemt4T0M5MWJtbDJaWEp6Wm1sbGJHUXRiR1YyWld3dFkyOXRjR3hsZEdVdE1UUXpNREl5TG0xd013fGQ1M2FjNmJjMmRlNDMwZGYxMzNlODlkYTI1NWQ0NGZlODdkMjFkNzgzZTY2Njg0MTMyNGI4NGM5NjFlYTE4ZjY'),
+    levelComplete: new Audio('https://www.thetoyshop.com/medias/universfield-level-complete-143022.mp3?context=bWFzdGVyfHJvb3R8NjI2OTN8dmlkZW8vbXBlZ3xhR0poTDJnNVpDOHhNamcxTWpjNE5EQXpOemt4T0M5bWNtVmxjMjkxYm1SZlkyOXRiWFZ1YVhSNUxXNWxaMkYwYVhabFgySmxaWEJ6TFRZd01EZ2dLREVwTG0xd013fGQ1M2FjNmJjMmRlNDMwZGYxMzNlODlkYTI1NWQ0NGZlODdkMjFkNzgzZTY2Njg0MTMyNGI4NGM5NjFlYTE4ZjY'),
     gameOver: new Audio('https://www.thetoyshop.com/medias/freesound-community-negative-beeps-6008-1-.mp3?context=bWFzdGVyfHJvb3R8MjU5MjB8dmlkZW8vbXBlZ3xhRGxoTDJnNE9DOHhNamcxTWpjNE5EWTVNekkzT0M5bWNtVmxjMjkxYm1SZlkyOXRiWFZ1YVhSNUxXNWxaMkYwYVhabFgySmxaWEJ6TFRZd01EZ2dLREVwTG0xd013fGUyMTIzZmE2MTJhMjIzNDBiNTMxZDAyOWUwNWI0NzExOGM4ZTBjOGNhMDhkMjcxMWI0ZjNkNjZmZjExMjU1Zjg'),
     win: new Audio('https://www.thetoyshop.com/medias/u-3bsnvt0dsu-spin-complete-295086.mp3?context=bWFzdGVyfHJvb3R8NjM1Mjl8dmlkZW8vbXBlZ3xhRGxqTDJnNE5TOHhNamcxTWpjNE5EYzFPRGd4TkM5MVh6TmljMjUyZERCa2MzVXRjM0JwYmkxamIyMXdiR1YwWlMweU9UVXdPRFl1YlhBenwxY2QyN2E5MTBiNTFjOGY4OTUwZmQxOTI1NzgwZTlmZDM4YTc5ODkwZjU2MWZjMGI0MzMxODYzZGQ4Nzc0ODg2'),
 };
+
 function initAudio() {
 
     if (audioInitialised) {
@@ -594,72 +1285,41 @@ function playSound(name) {
 }
 
 function playRotateSound() {
-
     playSound('rotate');
-
 }
 
 function playConnectSound() {
-
     playSound('connect');
-
 }
 
 function playDisconnectSound() {
-
     playSound('disconnect');
-
 }
 
 function playCollectSound() {
-
     playSound('collect');
-
 }
 
 function playFoxRunSound() {
-
     playSound('foxRun');
-
 }
 
 function playLevelCompleteSound() {
-
     playSound('levelComplete');
-
 }
 
-
-/*
- * Game over
- */
 function playGameOverSound() {
-
     playSound('gameOver');
-
 }
 
-
-/*
- * Entire campaign completed
- */
 function playWinSound() {
-
     playSound('win');
-
 }
 
-
-/*
- * Button click
- */
 function playButtonSound() {
-
     playSound('button');
-
 }
 
-        // Pipe Types & Connection Ports [Top, Right, Bottom, Left]
         const PIPE_TYPES = {
             'STRAIGHT': { ports: [1, 0, 1, 0], svg: '<path class="pipe-bg" d="M 50 0 L 50 100"/><path class="pipe-inner" d="M 50 0 L 50 100"/>' },
             'CORNER':   { ports: [1, 1, 0, 0], svg: '<path class="pipe-bg" d="M 50 0 Q 50 50, 100 50"/><path class="pipe-inner" d="M 50 0 Q 50 50, 100 50"/>' },
@@ -696,10 +1356,6 @@ function shuffle(array) {
     return result;
 }
 
-
-/*
- * Return neighbouring tiles.
- */
 function getNeighbours(index) {
 
     const row = Math.floor(index / GRID_SIZE);
@@ -726,10 +1382,6 @@ function getNeighbours(index) {
     return shuffle(result);
 }
 
-
-/*
- * Manhattan distance to the Den.
- */
 function distanceToEnd(index) {
 
     const row = Math.floor(index / GRID_SIZE);
@@ -746,15 +1398,8 @@ function generatePath(minLength) {
     const start = 0;
     const end = GRID_SIZE * GRID_SIZE - 1;
 
-    /*
-     * Maximum possible simple path on a 6x6 board.
-     */
     const MAX_PATH = GRID_SIZE * GRID_SIZE;
 
-    /*
-     * Try lots of random paths until we find one
-     * with the requested length.
-     */
     for (let attempt = 0; attempt < 500; attempt++) {
 
         const visited = new Set();
@@ -765,27 +1410,18 @@ function generatePath(minLength) {
             visited.add(current);
             path.push(current);
 
-            /*
-             * We have reached the Den.
-             */
             if (current === end) {
 
                 if (path.length >= minLength) {
                     return true;
                 }
 
-                /*
-                 * Too short.
-                 */
                 path.pop();
                 visited.delete(current);
 
                 return false;
             }
 
-            /*
-             * Don't make the path unnecessarily enormous.
-             */
             if (path.length >= MAX_PATH) {
                 path.pop();
                 visited.delete(current);
@@ -794,19 +1430,11 @@ function generatePath(minLength) {
 
             let options = getNeighbours(current);
 
-            /*
-             * Shuffle but bias towards tiles that are
-             * further from the start and still useful.
-             */
             options.sort(function(a, b) {
 
                 const da = distanceToEnd(a);
                 const db = distanceToEnd(b);
 
-                /*
-                 * Mostly random, but favour being closer
-                 * to the Den.
-                 */
                 return (da - db) + (Math.random() * 4 - 2);
             });
 
@@ -818,9 +1446,6 @@ function generatePath(minLength) {
                     continue;
                 }
 
-                /*
-                 * Don't move into the Den too early.
-                 */
                 if (
                     next === end &&
                     path.length < minLength - 1
@@ -844,17 +1469,8 @@ function generatePath(minLength) {
         }
     }
 
-
-    /*
-     * Guaranteed fallback paths.
-     *
-     * These are deliberately long and valid.
-     */
     const fallbackPaths = [
 
-        /*
-         * Long snake through the board.
-         */
         [
             0, 1, 2, 3, 4, 5,
             11, 10, 9, 8, 7, 6,
@@ -864,9 +1480,6 @@ function generatePath(minLength) {
             35, 34, 33, 32, 31, 30
         ],
 
-        /*
-         * Alternative snake.
-         */
         [
             0, 6, 12, 18, 24, 30,
             31, 25, 19, 13, 7, 1,
@@ -877,9 +1490,6 @@ function generatePath(minLength) {
         ]
     ];
 
-    /*
-     * Pick a fallback which is long enough.
-     */
     let fallback = fallbackPaths[0];
 
     for (let i = 0; i < fallbackPaths.length; i++) {
@@ -893,16 +1503,6 @@ function generatePath(minLength) {
     return fallback.slice();
 }
 
-
-/*
- * Convert two neighbouring tiles into the direction
- * connecting them.
- *
- * 0 = TOP
- * 1 = RIGHT
- * 2 = BOTTOM
- * 3 = LEFT
- */
 function getDirection(from, to) {
 
     const fr = Math.floor(from / GRID_SIZE);
@@ -919,10 +1519,6 @@ function getDirection(from, to) {
     return -1;
 }
 
-
-/*
- * Convert ports into a pipe type and rotation.
- */
 function getPipeForPorts(ports) {
 
     const key = ports
@@ -1000,9 +1596,6 @@ function buildSolvedGrid(path) {
 
     for (let index = 0; index < GRID_SIZE * GRID_SIZE; index++) {
 
-        /*
-         * Non-path tile.
-         */
         if (!pathSet.has(index)) {
 
             const types = [
@@ -1025,29 +1618,14 @@ function buildSolvedGrid(path) {
             continue;
         }
 
-
-        /*
-         * Find where this tile sits in the path.
-         */
         const pathIndex = path.indexOf(index);
 
         const ports = [0, 0, 0, 0];
 
-
-        /*
-         * START:
-         *
-         * The game expects the Start to enter the first
-         * tile from ABOVE.
-         */
         if (index === 0) {
             ports[0] = 1;
         }
 
-
-        /*
-         * Connect to previous tile.
-         */
         if (pathIndex > 0) {
 
             const previous = path[pathIndex - 1];
@@ -1062,10 +1640,6 @@ function buildSolvedGrid(path) {
             }
         }
 
-
-        /*
-         * Connect to next tile.
-         */
         if (pathIndex < path.length - 1) {
 
             const next = path[pathIndex + 1];
@@ -1080,18 +1654,8 @@ function buildSolvedGrid(path) {
             }
         }
 
-
-        /*
-         * Every path tile should now have a valid
-         * pipe configuration.
-         */
         const pipe = getPipeForPorts(ports);
 
-
-        /*
-         * This should never happen, but prevents a broken
-         * level from ever being created.
-         */
         if (!pipe) {
 
             console.warn(
@@ -1100,9 +1664,6 @@ function buildSolvedGrid(path) {
                 ports
             );
 
-            /*
-             * Safe fallback.
-             */
             board.push({
                 type: 'CROSS',
                 rot: 0,
@@ -1122,10 +1683,6 @@ function buildSolvedGrid(path) {
     return board;
 }
 
-
-/*
- * Add collectibles.
- */
 function addItems(board, count) {
 
     const available = shuffle(
@@ -1139,11 +1696,6 @@ function addItems(board, count) {
             })
     );
 
-    const diamondCount = Math.max(
-        1,
-        Math.floor(count / 4)
-    );
-
     for (
         let i = 0;
         i < count && i < available.length;
@@ -1152,19 +1704,12 @@ function addItems(board, count) {
 
         const index = available[i];
 
-        board[index].item =
-            i < diamondCount
-                ? '💎'
-                : '🌰';
+        board[index].item = 'present';
     }
 
     return board;
 }
 
-
-/*
- * Create one level.
- */
 function generateLevel(settings) {
 
     const path = generatePath(
@@ -1184,111 +1729,342 @@ function generateLevel(settings) {
     };
 }
 
-
-/*
- * Generate all levels once.
- */
 const levels = levelSettings.map(
     function(settings) {
         return generateLevel(settings);
     }
 );
 
+function normaliseLeaderboardName(name) {
+    return String(name)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[@4]/g, 'a')
+        .replace(/[0]/g, 'o')
+        .replace(/[1!]/g, 'i')
+        .replace(/[2]/g, 'z')
+        .replace(/[3]/g, 'e')
+        .replace(/[5]/g, 's')
+        .replace(/[6]/g, 'g')
+        .replace(/[7]/g, 't')
+        .replace(/[8]/g, 'b')
+        .replace(/[9]/g, 'g')
+        .replace(/[^a-z0-9]/g, '');
+}
 
-        function startGame() {
-            startScreen.style.display = 'none';
-            score = 0;
-            loadLevel(0);
+function isSafeLeaderboardName(name) {
+    const cleaned = String(name).trim();
+
+    if (cleaned.length < 3 || cleaned.length > 20) {
+        return false;
+    }
+
+    if (!/^[a-zA-Z0-9 ]+$/.test(cleaned)) {
+        return false;
+    }
+
+    const normalised = normaliseLeaderboardName(cleaned);
+
+    for (let i = 0; i < BLOCKED_WORDS.length; i++) {
+        const word = BLOCKED_WORDS[i];
+
+        const words = normalised.split(/[^a-z0-9]+/);
+
+        if (words.indexOf(word) !== -1) {
+            return false;
         }
 
-        function loadLevel(idx) {
-            currentLevel = idx;
-            const levelData = levels[currentLevel];
-            
-            moves = 0;
-            timeRemaining = levelData.timeLimit;
-            gridEl.innerHTML = '';
-            gridState = [];
+        if (
+            normalised === word ||
+            normalised.replace(/(.)\1+/g, '$1') === word
+        ) {
+            return false;
+        }
+    }
 
-            // Reset fox position and hide until puzzle solved
-            runnerFox.style.display = 'none';
-            const firstTileEl = gridEl.firstElementChild; // Will position relative to container once tiles are generated
+    return true;
+}
 
-            levelData.solution.forEach((sol, i) => {
-                const initialRot = (sol.rot + Math.floor(Math.random() * 3) + 1) % 4;
-                const tileObj = {
-                    index: i,
-                    r: Math.floor(i / GRID_SIZE),
-                    c: i % GRID_SIZE,
-                    type: sol.type,
-                    rotation: initialRot,
-                    item: sol.item
-                };
+function getLeaderboardElements(screen) {
+    if (screen === 'win') {
+        return {
+            input: document.getElementById('win-name'),
+            message: document.getElementById('win-leaderboard-message'),
+            button: document.getElementById('win-submit-presents'),
+            list: document.getElementById('win-leaderboard-list'),
+            box: document.getElementById('win-leaderboard-box')
+        };
+    }
 
-                const div = document.createElement('div');
-                div.className = 'tile';
+    return {
+        input: document.getElementById('game-over-name'),
+        message: document.getElementById('game-over-leaderboard-message'),
+        button: document.getElementById('game-over-submit-presents'),
+        list: document.getElementById('game-over-leaderboard-list'),
+        box: document.getElementById('game-over-leaderboard-box')
+    };
+}
 
-                if (i === GRID_SIZE * GRID_SIZE - 1) {
-                    div.classList.add('den-tile');
-                }
-                div.onclick = () => rotateTile(i);
+function renderLeaderboard(screen, scores) {
+    const elements = getLeaderboardElements(screen);
 
-                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("viewBox", "0 0 100 100");
-                svg.innerHTML = PIPE_TYPES[sol.type].svg;
+    if (!scores || !scores.length) {
+        elements.list.innerHTML = '<div class="leaderboard-loading">No scores yet. Be the first!</div>';
+        return;
+    }
 
-                if (sol.item) {
-                    const itemEl = document.createElement('div');
-                    itemEl.className = 'tile-item';
-                    itemEl.textContent = sol.item;
-                    itemEl.style.position = 'absolute';
-                    div.appendChild(itemEl);
-                }
+    const list = document.createElement('ol');
+    list.className = 'leaderboard-list';
 
-                div.appendChild(svg);
-                gridEl.appendChild(div);
+    scores.forEach(function(entry) {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
 
-                tileObj.element = div;
-                gridState.push(tileObj);
+        const presentsValue = document.createElement('span');
 
-                applyTileRotation(tileObj);
-            });
+        name.textContent = entry.name || 'Burrow Runner';
 
-            // Position fox at start tile (Index 0) immediately upon level load
-            positionFoxAtTile(0);
+        presentsValue.innerHTML =
+            Number(entry.presents || 0).toLocaleString() +
+            ' <span class="leaderboard-present-icon">' +
+                '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                    '<g id="flat">' +
+                        '<rect height="34" style="fill:#7ea82d" width="52" x="6" y="27"/>' +
+                        '<rect height="4" style="fill:#729c22" width="52" x="6" y="27"/>' +
+                        '<rect height="12" style="fill:#7ea82d" width="58" x="3" y="15"/>' +
+                        '<rect height="46" style="fill:#dd4a43" width="12" x="26" y="15"/>' +
+                        '<path d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z" style="fill:#dd4a43"/>' +
+                        '<path d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z" style="fill:#b0342e"/>' +
+                        '<path d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z" style="fill:#dd4a43"/>' +
+                        '<path d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z" style="fill:#b0342e"/>' +
+                        '<polygon points="38 36 38 15 26 15 26 37 32 22 38 36" style="fill:#d13e37"/>' +
+                        '<polygon points="21 42 17 37 10 39 20 15 32 15 21 42" style="fill:#dd4a43"/>' +
+                        '<polygon points="43 42 47 37 54 39 44 15 32 15 43 42" style="fill:#dd4a43"/>' +
+                        '<rect height="2" style="fill:#e66b65" transform="translate(-14.645 35.51) rotate(-68.547)" width="9.642" x="13.91" y="27.5"/>' +
+                        '<rect height="2" style="fill:#e66b65" transform="translate(-5.742 33.641) rotate(-68.973)" width="2.143" x="20.544" y="20"/>' +
+                        '<rect height="9" style="fill:#95c43b" width="2" x="9" y="49"/>' +
+                        '<rect height="2" style="fill:#95c43b" width="2" x="9" y="45"/>' +
+                    '</g>' +
+                '</svg>' +
+            '</span>';
 
-            updateHUD();
-            gameActive = true;
-            checkConnections();
-            startTimer();
+        item.appendChild(name);
+        item.appendChild(presentsValue);
+        list.appendChild(item);
+    });
+
+    elements.list.innerHTML = '';
+    elements.list.appendChild(list);
+}
+
+async function loadLeaderboard(screen) {
+    const elements = getLeaderboardElements(screen);
+    elements.box.style.display = 'block';
+    elements.list.textContent = 'Loading leaderboard...';
+
+    try {
+        if (!window.burrowLeaderboard) {
+            throw new Error('Leaderboard is not ready');
         }
 
-        function positionFoxAtTile(idx) {
-            const tile = gridState[idx];
-            const rect = tile.element.getBoundingClientRect();
-            const containerRect = document.getElementById('game-container').getBoundingClientRect();
+        const presents = await window.burrowLeaderboard.getTopPresents();
+        renderLeaderboard(screen, presents);
+    } catch (error) {
+        console.error('Leaderboard load failed:', error);
+        elements.list.textContent = 'Leaderboard unavailable right now.';
+    }
+}
 
-            const x = rect.left - containerRect.left + rect.width / 2;
-            const y = rect.top - containerRect.top + rect.height / 2;
+function prepareLeaderboardScreen(screen, presentsValue) {
+    leaderboardSubmitted = false;
 
-            runnerFox.style.display = 'block';
-            runnerFox.style.left = `${x}px`;
-            runnerFox.style.top = `${y}px`;
+    const elements = getLeaderboardElements(screen);
+
+    elements.input.value = '';
+    elements.input.disabled = false;
+    elements.button.disabled = false;
+    elements.button.textContent = '🏆 Add My Presents';
+    elements.message.textContent = '';
+    elements.box.style.display = 'none';
+    elements.list.innerHTML = '';
+
+    if (screen === 'game-over') {
+        gameOverPresentsDisplay.textContent = presentsValue;
+    }
+}
+
+async function submitLeaderboardPresents(screen) {
+    const elements = getLeaderboardElements(screen);
+
+    if (leaderboardSubmitted) {
+        return;
+    }
+
+    const name = elements.input.value.trim();
+
+    if (!isSafeLeaderboardName(name)) {
+        elements.message.textContent = 'Please choose a different display name.';
+        elements.input.focus();
+        return;
+    }
+
+    if (!window.burrowLeaderboard) {
+        elements.message.textContent = 'Leaderboard is still loading. Please try again.';
+        return;
+    }
+
+    leaderboardSubmitted = true;
+    elements.input.disabled = true;
+    elements.button.disabled = true;
+    elements.button.textContent = 'Saving...';
+
+    try {
+        const levelsCompleted = screen === 'win' ? 10 : currentLevel;
+
+        await window.burrowLeaderboard.submit(
+            name,
+            presents,
+            levelsCompleted
+        );
+
+        elements.button.textContent = '✓ Presents Added';
+        elements.message.textContent = 'Your presents have been added to the leaderboard!';
+
+        await loadLeaderboard(screen);
+    } catch (error) {
+        console.error('Leaderboard submission failed:', error);
+
+        leaderboardSubmitted = false;
+        elements.input.disabled = false;
+        elements.button.disabled = false;
+        elements.button.textContent = '🏆 Add My Presents';
+        elements.message.textContent = 'Sorry, your presents could not be saved. Please try again.';
+    }
+}
+
+function startGame() {
+    startScreen.style.display = 'none';
+    gameOverScreen.style.display = 'none';
+    winScreen.style.display = 'none';
+    presents = 0;
+    leaderboardSubmitted = false;
+    loadLevel(0);
+}
+
+function loadLevel(idx) {
+    currentLevel = idx;
+    const levelData = levels[currentLevel];
+    
+    moves = 0;
+    timeRemaining = levelData.timeLimit;
+    levelCollectedPresents = 0;
+    gridEl.innerHTML = '';
+    gridState = [];
+
+    runnerFox.style.display = 'none';
+    const firstTileEl = gridEl.firstElementChild;
+
+    levelData.solution.forEach((sol, i) => {
+        const initialRot = (sol.rot + Math.floor(Math.random() * 3) + 1) % 4;
+        const tileObj = {
+            index: i,
+            r: Math.floor(i / GRID_SIZE),
+            c: i % GRID_SIZE,
+            type: sol.type,
+            rotation: initialRot,
+            item: sol.item,
+            itemCollected: false
+        };
+
+        const div = document.createElement('div');
+        div.className = 'tile';
+
+        if (i === GRID_SIZE * GRID_SIZE - 1) {
+            div.classList.add('den-tile');
         }
 
-        function applyTileRotation(tile) {
-            const svg = tile.element.querySelector('svg');
-            svg.style.transform = `rotate(${tile.rotation * 90}deg)`;
+        div.onclick = () => rotateTile(i);
+
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.classList.add('pipe-svg');
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.innerHTML = PIPE_TYPES[sol.type].svg;
+
+        if (sol.item === 'present') {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'tile-item present-item';
+
+            itemEl.innerHTML = `
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <g id="flat">
+                        <rect height="34" style="fill:#7ea82d" width="52" x="6" y="27"/>
+                        <rect height="4" style="fill:#729c22" width="52" x="6" y="27"/>
+                        <rect height="12" style="fill:#7ea82d" width="58" x="3" y="15"/>
+                        <rect height="46" style="fill:#dd4a43" width="12" x="26" y="15"/>
+                        <path d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z" style="fill:#dd4a43"/>
+                        <path d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z" style="fill:#b0342e"/>
+                        <path d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z" style="fill:#dd4a43"/>
+                        <path d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z" style="fill:#b0342e"/>
+                        <polygon points="38 36 38 15 26 15 26 37 32 22 38 36" style="fill:#d13e37"/>
+                        <polygon points="21 42 17 37 10 39 20 15 32 15 21 42" style="fill:#dd4a43"/>
+                        <polygon points="43 42 47 37 54 39 44 15 32 15 43 42" style="fill:#dd4a43"/>
+                        <rect height="2" style="fill:#e66b65" transform="translate(-14.645 35.51) rotate(-68.547)" width="9.642" x="13.91" y="27.5"/>
+                        <rect height="2" style="fill:#e66b65" transform="translate(-5.742 33.641) rotate(-68.973)" width="2.143" x="20.544" y="20"/>
+                        <rect height="9" style="fill:#95c43b" width="2" x="9" y="49"/>
+                        <rect height="2" style="fill:#95c43b" width="2" x="9" y="45"/>
+                    </g>
+                </svg>
+            `;
+
+            div.appendChild(itemEl);
         }
 
-        function foxReaction(className, duration = 500) {
+        div.appendChild(svg);
+        gridEl.appendChild(div);
+
+        tileObj.element = div;
+        gridState.push(tileObj);
+
+        applyTileRotation(tileObj);
+    });
+
+    positionFoxAtTile(0);
+
+    updateHUD();
+    gameActive = true;
+    checkConnections(false);
+    startTimer();
+}
+
+function positionFoxAtTile(idx) {
+    const tile = gridState[idx];
+    const rect = tile.element.getBoundingClientRect();
+    const containerRect = document.getElementById('game-container').getBoundingClientRect();
+
+    const x = rect.left - containerRect.left + rect.width / 2;
+    const y = rect.top - containerRect.top + rect.height / 2;
+
+    runnerFox.style.display = 'block';
+    runnerFox.style.left = `${x}px`;
+    runnerFox.style.top = `${y}px`;
+}
+
+function applyTileRotation(tile) {
+    const svg = tile.element.querySelector('.pipe-svg');
+
+    if (svg) {
+        svg.style.transform = `rotate(${tile.rotation * 90}deg)`;
+    }
+}
+
+function foxReaction(className, duration = 500) {
     runnerFox.classList.remove(
         'fox-excited',
         'fox-confused',
         'fox-celebrate'
     );
 
-    // Force animation to restart
     void runnerFox.offsetWidth;
 
     runnerFox.classList.add(className);
@@ -1373,7 +2149,7 @@ function getConnectedTileCount() {
     return connectedTiles.size;
 }
 
-        function rotateTile(idx) {
+function rotateTile(idx) {
     if (!gameActive) return;
 
     const beforeConnections = getConnectedTileCount();
@@ -1382,208 +2158,327 @@ function getConnectedTileCount() {
 
     tile.rotation = (tile.rotation + 1) % 4;
 
-applyTileRotation(tile);
+    applyTileRotation(tile);
 
-playRotateSound();
+    playRotateSound();
 
-moves++;
+    moves++;
     updateHUD();
 
     const afterConnections = getConnectedTileCount();
 
     if (afterConnections > beforeConnections) {
-    foxExcited();
-    playConnectSound();
-} else if (afterConnections < beforeConnections) {
-    foxConfused();
-    playDisconnectSound();
-}
-
-    checkConnections();
-}
-
-        function getEffectivePorts(tile) {
-            const basePorts = PIPE_TYPES[tile.type].ports;
-            const r = tile.rotation;
-            return [
-                basePorts[(4 - r) % 4],
-                basePorts[(5 - r) % 4],
-                basePorts[(6 - r) % 4],
-                basePorts[(7 - r) % 4]
-            ];
-        }
-
-        function checkConnections() {
-            document.querySelectorAll('.pipe-inner').forEach(el => el.classList.remove('pipe-connected'));
-
-            const connectedTiles = new Set();
-            const queue = [];
-            
-            const startTile = gridState[0];
-            const startPorts = getEffectivePorts(startTile);
-
-            if (startPorts[0] === 1) {
-                queue.push(0);
-                connectedTiles.add(0);
-            }
-
-            while (queue.length > 0) {
-                const currIdx = queue.shift();
-                const currTile = gridState[currIdx];
-                const currPorts = getEffectivePorts(currTile);
-
-                currTile.element.querySelectorAll('.pipe-inner').forEach(el => el.classList.add('pipe-connected'));
-
-                const neighbors = [
-                    { dir: 0, opp: 2, idx: currIdx - GRID_SIZE, valid: currTile.r > 0 },
-                    { dir: 1, opp: 3, idx: currIdx + 1, valid: currTile.c < GRID_SIZE - 1 },
-                    { dir: 2, opp: 0, idx: currIdx + GRID_SIZE, valid: currTile.r < GRID_SIZE - 1 },
-                    { dir: 3, opp: 1, idx: currIdx - 1, valid: currTile.c > 0 }
-                ];
-
-                neighbors.forEach(n => {
-                    if (n.valid && currPorts[n.dir] === 1) {
-                        const nextTile = gridState[n.idx];
-                        const nextPorts = getEffectivePorts(nextTile);
-
-                        if (nextPorts[n.opp] === 1 && !connectedTiles.has(n.idx)) {
-                            connectedTiles.add(n.idx);
-                            queue.push(n.idx);
-                        }
-                    }
-                });
-            }
-
-            if (connectedTiles.has(35)) {
-                puzzleSolved(Array.from(connectedTiles));
-            }
-        }
-
-        function puzzleSolved(pathIndices) {
-            gameActive = false;
-            if (timerInterval) clearInterval(timerInterval);
-            foxCelebrate();
-            playFoxRunSound();
-
-            pathIndices.forEach(idx => {
-                const tile = gridState[idx];
-                if (tile.item) {
-
-    if (tile.item === '💎') {
-        score += 500;
-        playCollectSound();
+        foxExcited();
+        playConnectSound();
+    } else if (afterConnections < beforeConnections) {
+        foxConfused();
+        playDisconnectSound();
     }
 
-    if (tile.item === '🌰') {
-        score += 200;
-        playCollectSound();
+    checkConnections(true);
+}
+
+function getEffectivePorts(tile) {
+    const basePorts = PIPE_TYPES[tile.type].ports;
+    const r = tile.rotation;
+
+    return [
+        basePorts[(4 - r) % 4],
+        basePorts[(5 - r) % 4],
+        basePorts[(6 - r) % 4],
+        basePorts[(7 - r) % 4]
+    ];
+}
+
+function collectConnectedPresents(connectedTiles) {
+    let collectedAny = false;
+
+    connectedTiles.forEach(function(idx) {
+        const tile = gridState[idx];
+
+        if (
+            tile &&
+            tile.item === 'present' &&
+            !tile.itemCollected
+        ) {
+            tile.itemCollected = true;
+            presents++;
+            levelCollectedPresents++;
+            collectedAny = true;
+
+            const itemEl = tile.element.querySelector('.tile-item');
+
+            tile.element.classList.remove('present-collect-glow');
+
+            void tile.element.offsetWidth;
+
+            tile.element.classList.add('present-collect-glow');
+
+            if (itemEl) {
+                itemEl.classList.remove('present-collecting');
+
+                void itemEl.offsetWidth;
+
+                itemEl.classList.add('present-collecting');
+
+                setTimeout(function() {
+                    itemEl.style.display = 'none';
+                }, 550);
+            }
+
+            playCollectSound();
+        }
+    });
+
+    if (collectedAny) {
+        updateHUD();
+    }
+}
+
+function checkConnections(collectPresents) {
+    document.querySelectorAll('.pipe-inner').forEach(function(el) {
+        el.classList.remove('pipe-connected');
+    });
+
+    const connectedTiles = new Set();
+    const queue = [];
+    
+    const startTile = gridState[0];
+    const startPorts = getEffectivePorts(startTile);
+
+    if (startPorts[0] === 1) {
+        queue.push(0);
+        connectedTiles.add(0);
     }
 
-    const itemEl = tile.element.querySelector('.tile-item');
+    while (queue.length > 0) {
+        const currIdx = queue.shift();
+        const currTile = gridState[currIdx];
+        const currPorts = getEffectivePorts(currTile);
 
-    if (itemEl) {
-        itemEl.style.display = 'none';
-    }
-}
-            });
+        currTile.element.querySelectorAll('.pipe-inner').forEach(function(el) {
+            el.classList.add('pipe-connected');
+        });
 
-            score += timeRemaining * 50;
-            updateHUD();
+        const neighbors = [
+            { dir: 0, opp: 2, idx: currIdx - GRID_SIZE, valid: currTile.r > 0 },
+            { dir: 1, opp: 3, idx: currIdx + 1, valid: currTile.c < GRID_SIZE - 1 },
+            { dir: 2, opp: 0, idx: currIdx + GRID_SIZE, valid: currTile.r < GRID_SIZE - 1 },
+            { dir: 3, opp: 1, idx: currIdx - 1, valid: currTile.c > 0 }
+        ];
 
-            runFoxAnimation(pathIndices, () => {
-                if (currentLevel < levels.length - 1) {
-                    document.getElementById('level-title').textContent = `Level ${currentLevel + 1} Cleared!`;
-                    document.getElementById('level-desc').textContent = `Burrows connected in ${moves} moves! Time Bonus: +${timeRemaining * 50}`;
-                    levelScreen.style.display = 'flex';
-                } else {
+        neighbors.forEach(function(n) {
+            if (n.valid && currPorts[n.dir] === 1) {
+                const nextTile = gridState[n.idx];
+                const nextPorts = getEffectivePorts(nextTile);
 
-    document.getElementById('final-score').textContent = score;
-
-    playWinSound();
-
-    winScreen.style.display = 'flex';
-}
-            });
-        }
-
-        function runFoxAnimation(path, callback) {
-            let step = 0;
-
-            const animate = () => {
-                if (step >= path.length) {
-
-    playLevelCompleteSound();
-
-    setTimeout(callback, 300);
-
-    return;
-}
-
-                const tile = gridState[path[step]];
-                const rect = tile.element.getBoundingClientRect();
-                const containerRect = document.getElementById('game-container').getBoundingClientRect();
-
-                const x = rect.left - containerRect.left + rect.width / 2;
-                const y = rect.top - containerRect.top + rect.height / 2;
-
-                runnerFox.style.left = `${x}px`;
-                runnerFox.style.top = `${y}px`;
-
-                step++;
-                setTimeout(animate, 150);
-            };
-
-            animate();
-        }
-
-        function startTimer() {
-            if (timerInterval) clearInterval(timerInterval);
-            timerDisplay.classList.remove('timer-warning');
-
-            timerInterval = setInterval(() => {
-                if (!gameActive) return;
-
-                timeRemaining--;
-                updateHUD();
-
-                if (timeRemaining <= 10) {
-                    timerDisplay.classList.add('timer-warning');
+                if (nextPorts[n.opp] === 1 && !connectedTiles.has(n.idx)) {
+                    connectedTiles.add(n.idx);
+                    queue.push(n.idx);
                 }
+            }
+        });
+    }
 
-                if (timeRemaining <= 0) {
+    if (collectPresents) {
+        collectConnectedPresents(connectedTiles);
+    }
 
+    if (connectedTiles.has(35)) {
+        puzzleSolved(Array.from(connectedTiles));
+    }
+}
+
+
+function puzzleSolved(pathIndices) {
     gameActive = false;
 
-    clearInterval(timerInterval);
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
 
-    playGameOverSound();
+    foxCelebrate();
+    playFoxRunSound();
 
-    gameOverScreen.style.display = 'flex';
+    const collectedPresents = levelCollectedPresents;
+
+    const timeBonus = Math.floor(
+        timeRemaining / TIME_BONUS_INTERVAL
+    );
+
+    presents += DEN_BONUS_PRESENTS;
+    presents += timeBonus;
+
+    updateHUD();
+
+    runFoxAnimation(pathIndices, () => {
+        if (currentLevel < levels.length - 1) {
+
+            document.getElementById('level-title').textContent =
+                `Level ${currentLevel + 1} Cleared!`;
+
+            document.getElementById('level-desc').innerHTML =
+                `Burrows connected in ${moves} moves! <svg
+         class="present-svg"
+          viewBox="0 0 64 64"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g id="flat">
+            <rect height="34" style="fill: #7ea82d" width="52" x="6" y="27" />
+            <rect height="4" style="fill: #729c22" width="52" x="6" y="27" />
+            <rect height="12" style="fill: #7ea82d" width="58" x="3" y="15" />
+            <rect height="46" style="fill: #dd4a43" width="12" x="26" y="15" />
+            <path
+              d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <path
+              d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z"
+              style="fill: #dd4a43"
+            />
+            <path
+              d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z"
+              style="fill: #b0342e"
+            />
+            <polygon
+              points="38 36 38 15 26 15 26 37 32 22 38 36"
+              style="fill: #d13e37"
+            />
+            <polygon
+              points="21 42 17 37 10 39 20 15 32 15 21 42"
+              style="fill: #dd4a43"
+            />
+            <polygon
+              points="43 42 47 37 54 39 44 15 32 15 43 42"
+              style="fill: #dd4a43"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-14.645 35.51) rotate(-68.547)"
+              width="9.642"
+              x="13.91"
+              y="27.5"
+            />
+            <rect
+              height="2"
+              style="fill: #e66b65"
+              transform="translate(-5.742 33.641) rotate(-68.973)"
+              width="2.143"
+              x="20.544"
+              y="20"
+            />
+            <rect height="9" style="fill: #95c43b" width="2" x="9" y="49" />
+            <rect height="2" style="fill: #95c43b" width="2" x="9" y="45" />
+          </g>
+        </svg> +${collectedPresents} collected, +${DEN_BONUS_PRESENTS} den bonus, +${timeBonus} time bonus presents.`;
+
+            levelScreen.style.display = 'flex';
+
+        } else {
+
+            presents += CAMPAIGN_BONUS_PRESENTS;
+
+            updateHUD();
+
+            finalPresentsDisplay.textContent = presents;
+
+            playWinSound();
+
+            winScreen.style.display = 'flex';
+            prepareLeaderboardScreen('win', presents);
+        }
+    });
 }
-            }, 1000);
+
+function runFoxAnimation(path, callback) {
+    let step = 0;
+
+    const animate = () => {
+        if (step >= path.length) {
+
+            playLevelCompleteSound();
+
+            setTimeout(callback, 300);
+
+            return;
         }
 
-        function updateHUD() {
-            levelDisplay.textContent = `${currentLevel + 1} / ${levels.length}`;
-            timerDisplay.textContent = `${timeRemaining}s`;
-            movesDisplay.textContent = moves;
-            scoreDisplay.textContent = score;
+        const tile = gridState[path[step]];
+        const rect = tile.element.getBoundingClientRect();
+        const containerRect = document.getElementById('game-container').getBoundingClientRect();
+
+        const x = rect.left - containerRect.left + rect.width / 2;
+        const y = rect.top - containerRect.top + rect.height / 2;
+
+        runnerFox.style.left = `${x}px`;
+        runnerFox.style.top = `${y}px`;
+
+        step++;
+        setTimeout(animate, 150);
+    };
+
+    animate();
+}
+
+function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerDisplay.classList.remove('timer-warning');
+
+    timerInterval = setInterval(() => {
+        if (!gameActive) return;
+
+        timeRemaining--;
+        updateHUD();
+
+        if (timeRemaining <= 10) {
+            timerDisplay.classList.add('timer-warning');
         }
 
-        function nextLevel() {
-            levelScreen.style.display = 'none';
-            loadLevel(currentLevel + 1);
-        }
+        if (timeRemaining <= 0) {
 
-        function retryLevel() {
-            gameOverScreen.style.display = 'none';
-            loadLevel(currentLevel);
-        }
+            gameActive = false;
 
-        function restartGame() {
-            winScreen.style.display = 'none';
-            loadLevel(0);
+            clearInterval(timerInterval);
+
+            playGameOverSound();
+
+            gameOverScreen.style.display = 'flex';
+            prepareLeaderboardScreen('game-over', presents);
         }
+    }, 1000);
+}
+
+function updateHUD() {
+    levelDisplay.textContent = `${currentLevel + 1} / ${levels.length}`;
+    timerDisplay.textContent = `${timeRemaining}s`;
+    movesDisplay.textContent = moves;
+    presentsDisplay.textContent = presents;
+}
+
+function nextLevel() {
+    levelScreen.style.display = 'none';
+    loadLevel(currentLevel + 1);
+}
+
+function retryLevel() {
+    gameOverScreen.style.display = 'none';
+    presents = 0;
+    leaderboardSubmitted = false;
+    loadLevel(0);
+}
+
+function restartGame() {
+    winScreen.style.display = 'none';
+    presents = 0;
+    leaderboardSubmitted = false;
+    loadLevel(0);
+}
     </script>
 </body>
 </html>
