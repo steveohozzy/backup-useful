@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>Winter Adventure Wordsearch</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+
+:root {
+  --primary-blue: #1d3a68;
+  --highlight: #ffd166;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(
+    180deg,
+    #0b1d3a 0%,
+    #17325c 40%,
+    #466893 75%,
+    #e2eff7 75%,
+    #ffffff 100%
+  );
+}
+
+.app-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 10px;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+  background: white;
+  border-radius: 50%;
+  opacity: 0.8;
+  pointer-events: none;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-10px) translateX(0);
+  }
+
+  50% {
+    transform: translateY(50vh) translateX(15px);
+  }
+
+  100% {
+    transform: translateY(105vh) translateX(-15px);
+  }
+}
+
+.game-header {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+  color: #ffffff;
+  text-shadow: 0 2px 0 #122643, 0 4px 10px rgba(0, 0, 0, 0.4);
+  margin: 0 0 4px 0;
+  text-align: center;
+  letter-spacing: 1px;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.game-header span {
+  color: #ff6b6b;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 720px;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  padding: 5px 10px;
+  color: white;
+  margin-bottom: 5px;
+  gap: 6px;
+  z-index: 2;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+
+.level-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.stars {
+  font-size: 1rem;
+  letter-spacing: 1px;
+  min-width: 48px;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.progress-outer {
+  width: 90px;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid white;
+  flex-shrink: 0;
+}
+
+.progress-inner {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ffb703, #fb8500);
+  transition: width 0.3s ease;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 3px 7px;
+  border-radius: 8px;
+}
+
+.timer-icon {
+  font-size: 0.8rem;
+}
+
+.score {
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.best-time {
+  font-size: 0.62rem;
+  font-weight: 900;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.level-nodes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.node {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #2a5298;
+  border: 2px solid #8ecae6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.65rem;
+  color: white;
+  position: relative;
+  flex-shrink: 0;
+  transition: 0.2s ease;
+}
+
+.node.active {
+  background: #ffb703;
+  border-color: #fff;
+  color: #102a43;
+  transform: scale(1.1);
+}
+
+.node.completed {
+  background: #06d6a0;
+  border-color: #fff;
+}
+
+.node-label {
+  position: absolute;
+  bottom: -24px;
+  font-size: 0.42rem;
+  white-space: nowrap;
+  color: #ffffff;
+  font-weight: bold;
+  text-shadow: 0 1px 2px #122643;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0 12px 0;
+}
+
+.ice-board {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  min-height: max-content;
+  height: fit-content;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 10px 12px 14px 12px;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.3),
+    inset 0 0 20px rgba(255, 255, 255, 0.9);
+  border: 4px solid #b8e0f6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.character-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.mascot-avatar {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  background: #90cdef;
+  padding: 4px;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 8px auto;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.cell {
+  background: #ffffff;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  color: var(--primary-blue);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.cell.selected {
+  background: var(--highlight);
+  color: #000;
+  transform: scale(1.04);
+}
+
+.cell.found {
+  background: #4ea8de;
+  color: white;
+}
+
+.word-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px 5px;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.word-item {
+  font-weight: 800;
+  font-size: clamp(0.6rem, 1.4vw, 0.75rem);
+  color: var(--primary-blue);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(230, 243, 250, 0.8);
+  padding: 3px 4px;
+  border-radius: 4px;
+  min-height: 22px;
+}
+
+.word-item.found {
+  text-decoration: line-through;
+  color: #8899a6;
+  opacity: 0.6;
+}
+
+.word-item.found::before {
+  content: '✓';
+  color: #06d6a0;
+  font-weight: bold;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-card {
+  background: #fbf5e6;
+  padding: 12px 15px;
+  border-radius: 18px;
+  text-align: center;
+  border: 4px solid #ffb703;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-width: 320px;
+  width: calc(100% - 12px);
+  animation: modalPop 0.25s ease-out;
+}
+
+@keyframes modalPop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.welcome-card {
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+}
+
+.welcome-card h1 {
+  margin: 0 0 2px 0;
+  font-family: 'Fredoka One', cursive;
+  color: #1d3a68;
+  font-size: 1.3rem;
+  line-height: 1.05;
+}
+
+.welcome-card h1 span {
+  color: #ff6b6b;
+}
+
+.welcome-subtitle {
+  margin: 0 0 6px 0;
+  color: #52677d;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.how-to {
+  text-align: left;
+  margin: 5px 0;
+}
+
+.how-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(230, 243, 250, 0.8);
+  border-radius: 8px;
+  padding: 5px 7px;
+  margin-bottom: 3px;
+  color: #1d3a68;
+  font-size: 0.63rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.how-icon {
+  width: 23px;
+  text-align: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.star-guide {
+  margin: 5px 0;
+  padding: 6px 8px;
+  background: #eef8fd;
+  border-radius: 9px;
+  color: #1d3a68;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.star-guide-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+
+.star-line {
+  margin: 2px 0;
+}
+
+.star-guide div:last-child {
+  margin-top: 5px !important;
+  font-size: 0.62rem !important;
+  line-height: 1.2;
+}
+
+.welcome-note {
+  margin: 5px 0 0 0;
+  font-size: 0.6rem;
+  color: #6d7c89;
+  line-height: 1.25;
+}
+
+.result-stars {
+  font-size: 2rem;
+  letter-spacing: 2px;
+  margin: 5px 0 8px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.result-time {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #1d3a68;
+  margin-bottom: 5px;
+}
+
+.result-score {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #52677d;
+  margin-bottom: 4px;
+}
+
+.result-best {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #06a777;
+  min-height: 18px;
+}
+
+.result-message {
+  margin: 8px 0 2px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ff6b6b;
+}
+
+.btn {
+  margin-top: 6px;
+  padding: 8px 20px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 0.95rem;
+  color: white;
+  background: #ff6b6b;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #c0392b;
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #c0392b;
+}
+
+@media (max-height: 700px) {
+  .modal {
+    padding: 6px;
+  }
+
+  .modal-card {
+    padding: 10px 13px;
+  }
+
+  .welcome-card h1 {
+    font-size: 1.2rem;
+  }
+
+  .welcome-subtitle {
+    margin-bottom: 5px;
+    font-size: 0.66rem;
+  }
+
+  .how-to {
+    margin: 4px 0;
+  }
+
+  .how-row {
+    padding: 4px 6px;
+    margin-bottom: 2px;
+    font-size: 0.59rem;
+  }
+
+  .star-guide {
+    margin: 4px 0;
+    padding: 5px 7px;
+  }
+
+  .welcome-note {
+    margin-top: 4px;
+  }
+
+  .welcome-card .btn {
+    margin-top: 5px;
+  }
+}
+
+@media (max-width: 650px) {
+  .top-bar {
+    justify-content: center;
+  }
+
+  .level-info {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .level-nodes {
+    margin-top: 2px;
+  }
+
+  .ice-board {
+    max-width: 100%;
+    border-radius: 16px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .grid-container {
+    max-width: min(360px, 100%);
+  }
+
+  .word-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .game-header {
+    font-size: 1.1rem;
+  }
+
+  .top-bar {
+    padding: 4px 6px;
+  }
+
+  .level-nodes {
+    gap: 5px;
+  }
+
+  .node {
+    width: 27px;
+    height: 27px;
+  }
+
+  .character-banner {
+    gap: 7px;
+  }
+
+  .mascot-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .word-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .timer,
+  .score,
+  .best-time {
+    font-size: 0.65rem;
+  }
+
+  .modal-card {
+    width: calc(100% - 12px);
+    padding: 12px;
+  }
+
+  .welcome-card h1 {
+    font-size: 1.2rem;
+  }
+
+  .how-row {
+    font-size: 0.6rem;
+  }
+}
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <div id="snow-container"></div>
+
+    <div class="game-header">
+      WINTER <span>ADVENTURE</span> WORDSEARCH
+    </div>
+
+    <div class="top-bar">
+
+      <div class="level-info">
+
+        <span class="stars" id="levelStars">☆☆☆</span>
+
+        <div class="progress-outer">
+          <div id="progress" class="progress-inner"></div>
+        </div>
+
+        <div class="timer">
+          <span class="timer-icon">⏱</span>
+          <span id="timer">0:00</span>
+        </div>
+
+        <div class="score">
+          ⭐ <span id="score">0</span>
+        </div>
+
+        <div class="best-time" id="bestTime">
+          BEST: --
+        </div>
+
+      </div>
+
+      <div class="level-nodes">
+
+        <div class="node active" id="node-1">
+          1
+          <span class="node-label">Forest</span>
+        </div>
+
+        <div class="node" id="node-2">
+          2
+          <span class="node-label">Caves</span>
+        </div>
+
+        <div class="node" id="node-3">
+          3
+          <span class="node-label">Reindeer</span>
+        </div>
+
+        <div class="node" id="node-4">
+          4
+          <span class="node-label">Evdry</span>
+        </div>
+
+        <div class="node" id="node-5">
+          5
+          <span class="node-label">Knitting</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="stage">
+
+      <div class="ice-board">
+
+        <div class="character-banner">
+
+          <img
+            src="https://www.thetoyshop.com/medias/Fox-Sitting.png?context=bWFzdGVyfHJvb3R8MTE4OTV8aW1hZ2UvcG5nfGFERTNMMmd3WVM4eE1qZ3hOelF4TmpjNE1UZzFOQzlHYjNnZ0xTQlRhWFIwYVc1bkxuQnVad3wwNzJmNjVlYTJkNjQzZmVjOGZkOWYyMWZhYjUyZDA3Zjk2MTMxYzYzMDU2M2FjZTUxOGM5YzRmM2NlNjgyMjE5"
+            class="mascot-avatar"
+            alt="Fox"
+          >
+
+          <img
+            src="https://www.thetoyshop.com/medias/Seal-of-approval-1.png?context=bWFzdGVyfHJvb3R8MzA1ODV8aW1hZ2UvcG5nfGFEY3dMMmcyWWk4eE1qZ3hOelF6TVRZeU5UYzFPQzlUWldGc0lHOW1JR0Z3Y0hKdmRtRnNJREV1Y0c1bnwyYjJkOGUzODJkZmMzZDViMjBmNzkwMTIzNDEyMzRlMmJhZGVmZDRmMTQwM2EwZTZjMjVjMWE5MTZkZGRhNTNm"
+            class="mascot-avatar"
+            alt="Seal"
+          >
+
+          <img
+            src="https://www.thetoyshop.com/medias/Robbin.png?context=bWFzdGVyfHJvb3R8NDk1OHxpbWFnZS9wbmd8YUdFMEwyaGpPQzh4TWpneE56UXlNVGMyTWpVNU1DOVNiMkppYVc0dWNHNW58MDZjNjFhNzU0N2NmNTQ5OGJhZWNhYTIwYWU3YTAxMDVjYjIzZWY3ZTk4ZDZjNDk4YzE1NmVmYzA4ZmJjZGExYQ"
+            class="mascot-avatar"
+            alt="Robin"
+          >
+
+          <img
+            src="https://www.thetoyshop.com/medias/Sheep-knitting.png?context=bWFzdGVyfHJvb3R8MzE2ODh8aW1hZ2UvcG5nfGFEUXlMMmd5WVM4eE1qZ3hPVFl5T0RreE5qYzJOaTlUYUdWbGNDQnJibWwwZEdsdVp5NXdibWN8NGJkOGUzOThlNmRlYTlmZGE2ZDFjOWYxOWYyYjQwYjRmNjY1ZmZjMGU1NWUzYTk5NWE2YWNmODFkYTNiZjczYQ"
+            class="mascot-avatar"
+            alt="Sheep"
+          >
+
+        </div>
+
+        <div id="grid" class="grid-container"></div>
+
+        <div id="wordList" class="word-list"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- WELCOME SCREEN -->
+
+  <div id="welcomeModal" class="modal active">
+
+    <div class="modal-card welcome-card">
+
+      <h1>
+        WINTER <span>ADVENTURE</span>
+      </h1>
+
+      <div class="welcome-subtitle">
+        Wordsearch Challenge ❄️
+      </div>
+
+      <div class="how-to">
+
+        <div class="how-row">
+          <div class="how-icon">🔎</div>
+          <div>Find all the hidden winter words in the grid.</div>
+        </div>
+
+        <div class="how-row">
+          <div class="how-icon">⏱</div>
+          <div>Your timer starts when you press Start Adventure.</div>
+        </div>
+
+        <div class="how-row">
+          <div class="how-icon">🏆</div>
+          <div>The faster you solve the level, the more stars you earn.</div>
+        </div>
+
+        <div class="how-row">
+          <div class="how-icon">🔁</div>
+          <div>Replay levels to beat your best time and improve your stars.</div>
+        </div>
+
+      </div>
+
+      <div class="star-guide">
+
+        <div class="star-guide-title">
+          ⭐ Your Star Challenge
+        </div>
+
+        <div class="star-line">
+          ⭐⭐⭐ Very fast
+        </div>
+
+        <div class="star-line">
+          ⭐⭐ Good time
+        </div>
+
+        <div class="star-line">
+          ⭐ Level complete
+        </div>
+
+        <div style="margin-top:7px; font-size:0.7rem; opacity:0.8;">
+          There is no time limit — take your time and keep trying to improve!
+        </div>
+
+      </div>
+
+      <p class="welcome-note">
+        Find all 10 words in each level. Your best time is saved on this device.
+      </p>
+
+      <button class="btn" onclick="startAdventure()">
+        START ADVENTURE 🚀
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- VICTORY SCREEN -->
+
+  <div id="victoryModal" class="modal">
+
+    <div class="modal-card">
+
+      <h2
+        style="margin:0 0 4px 0; font-family:'Fredoka One'; color:#ff6b6b;"
+      >
+        🎉 LEVEL CLEAR!
+      </h2>
+
+      <div id="resultStars" class="result-stars">
+        ⭐⭐⭐
+      </div>
+
+      <div id="modalDesc" class="result-time">
+        Time: 0:00
+      </div>
+
+      <div id="modalScore" class="result-score">
+        Score: 0
+      </div>
+
+      <div id="modalBest" class="result-best"></div>
+
+      <div id="modalMessage" class="result-message"></div>
+
+      <button class="btn" onclick="nextLevel()">
+        Next Level ➔
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    const snowContainer = document.getElementById('snow-container');
+
+    for (let i = 0; i < 25; i++) {
+
+      const flake = document.createElement('div');
+
+      flake.className = 'snowflake';
+
+      flake.style.left = `${Math.random() * 100}vw`;
+
+      flake.style.top = `${Math.random() * -100}px`;
+
+      const size = `${Math.random() * 4 + 2}px`;
+
+      flake.style.width = size;
+
+      flake.style.height = size;
+
+      flake.style.animationDuration = `${Math.random() * 5 + 4}s`;
+
+      flake.style.animationDelay = `${Math.random() * 5}s`;
+
+      snowContainer.appendChild(flake);
+    }
+
+
+    const LEVELS = [
+
+      {
+        name: "Snowy Forest",
+        words: [
+          "FOX",
+          "SEAL",
+          "ROBIN",
+          "SHEEP",
+          "WOOL",
+          "SNOW",
+          "ICE",
+          "COZY",
+          "SCARF",
+          "HAT"
+        ]
+      },
+
+      {
+        name: "Ice Caves",
+        words: [
+          "EXPLORE",
+          "FAMILY",
+          "FRIENDS",
+          "GIFT",
+          "WISH",
+          "ICICLE",
+          "FROSTY",
+          "POLAR",
+          "IGLOO",
+          "YARN"
+        ]
+      },
+
+      {
+        name: "Reindeer Games",
+        words: [
+          "REINDEER",
+          "SNOWBALL",
+          "MITTEN",
+          "STITCH",
+          "WARM",
+          "TREE",
+          "HOLIDAY",
+          "PURL",
+          "HARP",
+          "WORM"
+        ]
+      },
+
+      {
+        name: "Evdry Nodes",
+        words: [
+          "CELEBRATE",
+          "TOGETHER",
+          "HOTCOCOA",
+          "GINGER",
+          "WINTER",
+          "SLEIGH",
+          "CHILL",
+          "FLAKE",
+          "WHITE",
+          "SKATE"
+        ]
+      },
+
+      {
+        name: "Knitting Nook",
+        words: [
+          "KNITTING",
+          "SWEATER",
+          "THREADS",
+          "NEEDLE",
+          "PATTERN",
+          "CUDDLE",
+          "BLANKET",
+          "CRAFT",
+          "MAGIC",
+          "SNOWY"
+        ]
+      }
+
+    ];
+
+
+    const GRID_SIZE = 12;
+
+
+    const STAR_TARGETS = [
+      {
+        three: 90,
+        two: 180
+      },
+      {
+        three: 110,
+        two: 220
+      },
+      {
+        three: 120,
+        two: 240
+      },
+      {
+        three: 110,
+        two: 220
+      },
+      {
+        three: 120,
+        two: 240
+      }
+    ];
+
+
+    let currentLevel = 0;
+
+    let grid = [];
+
+    let startCell = null;
+
+    let currentCell = null;
+
+    let selectedCells = [];
+
+    let foundWords = new Set();
+
+    let timerSeconds = 0;
+
+    let timerInterval = null;
+
+    let gameStarted = false;
+
+    let score = 0;
+
+
+    function formatTime(seconds) {
+
+      const mins = Math.floor(seconds / 60);
+
+      const secs = seconds % 60;
+
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+
+    }
+
+
+    function getStorageKey(level) {
+
+      return `winter-wordsearch-level-${level}`;
+
+    }
+
+
+    function getLevelData(level) {
+
+      try {
+
+        return JSON.parse(
+          localStorage.getItem(getStorageKey(level))
+        ) || {
+          stars: 0,
+          bestTime: null,
+          bestScore: 0
+        };
+
+      } catch (e) {
+
+        return {
+          stars: 0,
+          bestTime: null,
+          bestScore: 0
+        };
+
+      }
+
+    }
+
+
+    function saveLevelData(level, data) {
+
+      localStorage.setItem(
+        getStorageKey(level),
+        JSON.stringify(data)
+      );
+
+    }
+
+
+    function getStarsForTime(level, seconds) {
+
+      const targets = STAR_TARGETS[level];
+
+      if (seconds <= targets.three) {
+        return 3;
+      }
+
+      if (seconds <= targets.two) {
+        return 2;
+      }
+
+      return 1;
+
+    }
+
+
+    function renderCurrentStars() {
+
+      const data = getLevelData(currentLevel);
+
+      const earned = data.stars || 0;
+
+      document.getElementById('levelStars').textContent =
+        '⭐'.repeat(earned) +
+        '☆'.repeat(3 - earned);
+
+    }
+
+
+    function updateBestTimeDisplay() {
+
+      const data = getLevelData(currentLevel);
+
+      document.getElementById('bestTime').textContent =
+        data.bestTime !== null
+          ? `BEST: ${formatTime(data.bestTime)}`
+          : 'BEST: --';
+
+    }
+
+
+    function resetTimer() {
+
+      stopTimer();
+
+      timerSeconds = 0;
+
+      gameStarted = false;
+
+      document.getElementById('timer').textContent = '0:00';
+
+    }
+
+
+    function startTimer() {
+
+      stopTimer();
+
+      gameStarted = true;
+
+      timerSeconds = 0;
+
+      document.getElementById('timer').textContent = '0:00';
+
+      timerInterval = setInterval(() => {
+
+        timerSeconds++;
+
+        document.getElementById('timer').textContent =
+          formatTime(timerSeconds);
+
+      }, 1000);
+
+    }
+
+
+    function stopTimer() {
+
+      if (timerInterval !== null) {
+
+        clearInterval(timerInterval);
+
+        timerInterval = null;
+
+      }
+
+    }
+
+
+    function startAdventure() {
+
+      document
+        .getElementById('welcomeModal')
+        .classList.remove('active');
+
+      loadLevel(0);
+
+      startTimer();
+
+    }
+
+
+    function loadLevel(idx) {
+
+      stopTimer();
+
+      currentLevel = idx;
+
+      foundWords.clear();
+
+      selectedCells = [];
+
+      startCell = null;
+
+      currentCell = null;
+
+      score = 0;
+
+      resetTimer();
+
+      document.getElementById('score').textContent = '0';
+
+      const lvl = LEVELS[currentLevel];
+
+
+      for (let i = 1; i <= 5; i++) {
+
+        const node =
+          document.getElementById(`node-${i}`);
+
+        node.className = 'node';
+
+        if (i - 1 < currentLevel) {
+          node.classList.add('completed');
+        }
+
+        if (i - 1 === currentLevel) {
+          node.classList.add('active');
+        }
+
+      }
+
+
+      renderCurrentStars();
+
+      updateBestTimeDisplay();
+
+
+      document.getElementById('progress').style.width =
+        '0%';
+
+
+      grid = Array(GRID_SIZE)
+        .fill(null)
+        .map(() =>
+          Array(GRID_SIZE).fill('')
+        );
+
+
+      const listEl =
+        document.getElementById('wordList');
+
+
+      listEl.innerHTML =
+        lvl.words
+          .map(w =>
+            `<div class="word-item" id="word-${w}">${w}</div>`
+          )
+          .join('');
+
+
+      lvl.words.forEach(w =>
+        placeWord(w)
+      );
+
+
+      const letters =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+
+        for (let c = 0; c < GRID_SIZE; c++) {
+
+          if (!grid[r][c]) {
+
+            grid[r][c] =
+              letters[
+                Math.floor(
+                  Math.random() *
+                  letters.length
+                )
+              ];
+
+          }
+
+        }
+
+      }
+
+
+      renderGrid();
+
+    }
+
+
+    function placeWord(word) {
+
+      const dirs = [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+        [0, -1],
+        [-1, 0]
+      ];
+
+
+      let placed = false;
+
+      let tries = 0;
+
+
+      while (!placed && tries < 250) {
+
+        tries++;
+
+
+        const dir =
+          dirs[
+            Math.floor(
+              Math.random() *
+              dirs.length
+            )
+          ];
+
+
+        const r =
+          Math.floor(
+            Math.random() *
+            GRID_SIZE
+          );
+
+
+        const c =
+          Math.floor(
+            Math.random() *
+            GRID_SIZE
+          );
+
+
+        if (canPlace(word, r, c, dir)) {
+
+          for (
+            let i = 0;
+            i < word.length;
+            i++
+          ) {
+
+            grid[
+              r + i * dir[0]
+            ][
+              c + i * dir[1]
+            ] = word[i];
+
+          }
+
+          placed = true;
+
+        }
+
+      }
+
+    }
+
+
+    function canPlace(word, r, c, [dr, dc]) {
+
+      const endR =
+        r +
+        dr *
+        (word.length - 1);
+
+
+      const endC =
+        c +
+        dc *
+        (word.length - 1);
+
+
+      if (
+        endR < 0 ||
+        endR >= GRID_SIZE ||
+        endC < 0 ||
+        endC >= GRID_SIZE
+      ) {
+        return false;
+      }
+
+
+      for (
+        let i = 0;
+        i < word.length;
+        i++
+      ) {
+
+        const curr =
+          grid[
+            r + i * dr
+          ][
+            c + i * dc
+          ];
+
+
+        if (
+          curr &&
+          curr !== word[i]
+        ) {
+          return false;
+        }
+
+      }
+
+
+      return true;
+
+    }
+
+
+    function renderGrid() {
+
+      const gridEl =
+        document.getElementById('grid');
+
+
+      gridEl.innerHTML = '';
+
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+
+        for (let c = 0; c < GRID_SIZE; c++) {
+
+          const cell =
+            document.createElement('div');
+
+
+          cell.className = 'cell';
+
+
+          cell.innerText =
+            grid[r][c];
+
+
+          cell.dataset.r = r;
+
+          cell.dataset.c = c;
+
+
+          gridEl.appendChild(cell);
+
+        }
+
+      }
+
+    }
+
+
+    const gridEl =
+      document.getElementById('grid');
+
+
+    function getCellFromCoordinates(
+      clientX,
+      clientY
+    ) {
+
+      const target =
+        document.elementFromPoint(
+          clientX,
+          clientY
+        );
+
+
+      if (
+        target &&
+        target.classList.contains('cell')
+      ) {
+
+        return {
+          r: parseInt(target.dataset.r),
+          c: parseInt(target.dataset.c)
+        };
+
+      }
+
+
+      return null;
+
+    }
+
+
+    function calculateLine(
+      r1,
+      c1,
+      r2,
+      c2
+    ) {
+
+      const cells = [];
+
+
+      const dr =
+        r2 - r1;
+
+
+      const dc =
+        c2 - c1;
+
+
+      const steps =
+        Math.max(
+          Math.abs(dr),
+          Math.abs(dc)
+        );
+
+
+      if (steps === 0) {
+
+        return [
+          {
+            r: r1,
+            c: c1
+          }
+        ];
+
+      }
+
+
+      const stepR =
+        dr === 0
+          ? 0
+          : dr / steps;
+
+
+      const stepC =
+        dc === 0
+          ? 0
+          : dc / steps;
+
+
+      for (
+        let i = 0;
+        i <= steps;
+        i++
+      ) {
+
+        cells.push({
+          r:
+            Math.round(
+              r1 +
+              stepR * i
+            ),
+          c:
+            Math.round(
+              c1 +
+              stepC * i
+            )
+        });
+
+      }
+
+
+      return cells;
+
+    }
+
+
+    gridEl.addEventListener(
+      'pointerdown',
+      (e) => {
+
+        if (!gameStarted) {
+          return;
+        }
+
+
+        const cellCoords =
+          getCellFromCoordinates(
+            e.clientX,
+            e.clientY
+          );
+
+
+        if (!cellCoords) {
+          return;
+        }
+
+
+        startCell =
+          cellCoords;
+
+
+        currentCell =
+          cellCoords;
+
+
+        selectedCells =
+          [startCell];
+
+
+        updateCellClasses();
+
+
+        e.preventDefault();
+
+      }
+    );
+
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+
+        if (!startCell) {
+          return;
+        }
+
+
+        const cellCoords =
+          getCellFromCoordinates(
+            e.clientX,
+            e.clientY
+          );
+
+
+        if (
+          cellCoords &&
+          (
+            cellCoords.r !== currentCell?.r ||
+            cellCoords.c !== currentCell?.c
+          )
+        ) {
+
+          currentCell =
+            cellCoords;
+
+
+          selectedCells =
+            calculateLine(
+              startCell.r,
+              startCell.c,
+              currentCell.r,
+              currentCell.c
+            );
+
+
+          updateCellClasses();
+
+        }
+
+      }
+    );
+
+
+    window.addEventListener(
+      'pointerup',
+      () => {
+
+        if (!startCell) {
+          return;
+        }
+
+
+        checkWordMatch();
+
+
+        startCell = null;
+
+        currentCell = null;
+
+        selectedCells = [];
+
+
+        updateCellClasses();
+
+      }
+    );
+
+
+    function checkWordMatch() {
+
+      const words =
+        LEVELS[currentLevel].words;
+
+
+      const str =
+        selectedCells
+          .map(
+            c =>
+              grid[c.r]?.[c.c] || ''
+          )
+          .join('');
+
+
+      const rev =
+        str
+          .split('')
+          .reverse()
+          .join('');
+
+
+      const match =
+        words.find(
+          w =>
+            w === str ||
+            w === rev
+        );
+
+
+      if (
+        match &&
+        !foundWords.has(match)
+      ) {
+
+        foundWords.add(match);
+
+
+        document
+          .getElementById(
+            `word-${match}`
+          )
+          .classList.add('found');
+
+
+        selectedCells.forEach(c => {
+
+          const el =
+            document.querySelector(
+              `[data-r="${c.r}"][data-c="${c.c}"]`
+            );
+
+
+          if (el) {
+            el.classList.add('found');
+          }
+
+        });
+
+
+        const speedBonus =
+          Math.max(
+            0,
+            100 -
+            Math.floor(
+              timerSeconds / 2
+            )
+          );
+
+
+        score +=
+          100 +
+          speedBonus;
+
+
+        document.getElementById('score').textContent =
+          score;
+
+
+        const pct =
+          (
+            foundWords.size /
+            words.length
+          ) *
+          100;
+
+
+        document.getElementById('progress').style.width =
+          pct + '%';
+
+
+        if (
+          foundWords.size ===
+          words.length
+        ) {
+
+          finishLevel();
+
+        }
+
+      }
+
+    }
+
+
+    function finishLevel() {
+
+      stopTimer();
+
+
+      const stars =
+        getStarsForTime(
+          currentLevel,
+          timerSeconds
+        );
+
+
+      const oldData =
+        getLevelData(currentLevel);
+
+
+      const previousStars =
+        oldData.stars || 0;
+
+
+      const previousBest =
+        oldData.bestTime;
+
+
+      const newBest =
+        previousBest === null ||
+        timerSeconds < previousBest;
+
+
+      const finalScore =
+        score +
+        stars * 250;
+
+
+      const newData = {
+
+        stars:
+          Math.max(
+            previousStars,
+            stars
+          ),
+
+        bestTime:
+          newBest
+            ? timerSeconds
+            : previousBest,
+
+        bestScore:
+          Math.max(
+            oldData.bestScore || 0,
+            finalScore
+          )
+
+      };
+
+
+      saveLevelData(
+        currentLevel,
+        newData
+      );
+
+
+      renderCurrentStars();
+
+      updateBestTimeDisplay();
+
+
+      document.getElementById('resultStars').textContent =
+        '⭐'.repeat(stars) +
+        '☆'.repeat(3 - stars);
+
+
+      document.getElementById('modalDesc').textContent =
+        `Time: ${formatTime(timerSeconds)}`;
+
+
+      document.getElementById('modalScore').textContent =
+        `Score: ${finalScore}`;
+
+
+      if (newBest) {
+
+        document.getElementById('modalBest').textContent =
+          '🏆 NEW BEST TIME!';
+
+      } else {
+
+        document.getElementById('modalBest').textContent =
+          `Best: ${formatTime(newData.bestTime)}`;
+
+      }
+
+
+      let message = '';
+
+
+      if (stars === 3) {
+
+        message =
+          '❄️ Incredible! Lightning fast!';
+
+      } else if (stars === 2) {
+
+        message =
+          '👏 Great job! Try again for 3 stars!';
+
+      } else {
+
+        message =
+          '🎯 Level complete! Beat your time to earn more stars!';
+
+      }
+
+
+      if (
+        stars >
+        previousStars &&
+        previousStars > 0
+      ) {
+
+        message =
+          '⭐ You improved your star rating!';
+
+      }
+
+
+      document.getElementById('modalMessage').textContent =
+        message;
+
+
+      setTimeout(() => {
+
+        document
+          .getElementById('victoryModal')
+          .classList.add('active');
+
+      }, 300);
+
+    }
+
+
+    function updateCellClasses() {
+
+      document
+        .querySelectorAll('.cell')
+        .forEach(el => {
+
+          const r =
+            parseInt(el.dataset.r);
+
+
+          const c =
+            parseInt(el.dataset.c);
+
+
+          const isSel =
+            selectedCells.some(
+              cell =>
+                cell.r === r &&
+                cell.c === c
+            );
+
+
+          el.classList.toggle(
+            'selected',
+            isSel
+          );
+
+        });
+
+    }
+
+
+    function nextLevel() {
+
+      document
+        .getElementById('victoryModal')
+        .classList.remove('active');
+
+
+      const next =
+        (currentLevel + 1) %
+        LEVELS.length;
+
+
+      loadLevel(next);
+
+
+      startTimer();
+
+    }
+
+
+    loadLevel(0);
+
+  </script>
+
+</body>
+</html>

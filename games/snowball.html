@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fox's Ultimate Fort Adventure!</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#9fdfff;
+    font-family:'Arial Rounded MT Bold',Arial,sans-serif;
+    overflow:hidden;
+    user-select:none;
+    cursor:crosshair;
+}
+
+#game{
+    width:100vw;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+    background:
+        linear-gradient(
+            #72c8ff 0%,
+            #bfeaff 52%,
+            #f7fdff 100%
+        );
+    transition:transform .1s ease-out;
+}
+
+/* Background snow hills */
+
+#game::before{
+    content:"";
+    position:absolute;
+    left:-10%;
+    bottom:75px;
+    width:120%;
+    height:220px;
+    background:
+        radial-gradient(
+            ellipse at 50% 100%,
+            #ffffff 0%,
+            #edfaff 65%,
+            #d7f3ff 100%
+        );
+    border-radius:50% 50% 0 0;
+    z-index:1;
+}
+
+/* Foreground snow bank */
+
+#game::after{
+    content:"";
+    position:absolute;
+    left:-10%;
+    bottom:-80px;
+    width:120%;
+    height:170px;
+    background:
+        linear-gradient(
+            180deg,
+            #ffffff 0%,
+            #eefaff 55%,
+            #d9f2fc 100%
+        );
+    border-radius:50% 50% 0 0;
+    box-shadow:
+        0 -12px 25px rgba(255,255,255,.9);
+    z-index:6;
+    pointer-events:none;
+}
+
+/* HUD */
+
+#hud{
+    position:absolute;
+    top:18px;
+    left:20px;
+    z-index:30;
+    color:#27465b;
+    font-weight:bold;
+}
+
+#hud h1{
+    font-size:28px;
+    text-shadow:0 2px 0 rgba(255,255,255,.7);
+}
+
+#hud p{
+    color:#456;
+    font-size:14px;
+    margin-top:4px;
+}
+
+.stats{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-top:10px;
+    font-size:17px;
+}
+
+.stats div{
+    background:rgba(255,255,255,.78);
+    padding:6px 11px;
+    border-radius:12px;
+    box-shadow:0 3px 8px rgba(50,100,130,.12);
+}
+
+#message{
+    position:fixed;
+    top:43%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:38px;
+    font-weight:bold;
+    color:white;
+    text-shadow:
+        2px 2px 4px #31566b,
+        0 0 12px rgba(255,255,255,.8);
+    opacity:0;
+    z-index:50;
+    pointer-events:none;
+    transition:opacity .15s;
+    white-space:nowrap;
+}
+
+/* Weapons */
+
+#weaponDock{
+    position:absolute;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:12px;
+    z-index:35;
+}
+
+.weapon-slot{
+    min-width:125px;
+    background:rgba(255,255,255,.93);
+    border:3px solid #b8c9d2;
+    border-radius:14px;
+    padding:9px 13px;
+    font-size:13px;
+    text-align:center;
+    box-shadow:0 5px 12px rgba(0,0,0,.12);
+    color:#395362;
+}
+
+.weapon-slot small{
+    display:block;
+    margin-top:3px;
+}
+
+.weapon-slot.active{
+    border-color:#ff8c42;
+    background:#fff3e9;
+    transform:scale(1.06);
+    box-shadow:0 6px 16px rgba(255,140,66,.3);
+}
+
+/* Fort */
+
+#fortContainer{
+    position:absolute;
+    bottom:72px;
+    left:50%;
+    transform:translateX(-50%);
+    width:410px;
+    height:330px;
+    z-index:9;
+    display:flex;
+    justify-content:center;
+}
+
+#fort{
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:390px;
+    height:250px;
+}
+
+/* Main den */
+
+.denSnow{
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:390px;
+    height:205px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #ffffff 0%,
+            #f5fdff 45%,
+            #dff5fc 100%
+        );
+
+    border-radius:
+        195px 195px 45px 45px;
+
+    box-shadow:
+        0 -18px 35px rgba(255,255,255,.95),
+        inset 0 -28px 40px rgba(130,205,235,.2);
+}
+
+/* Snow roof */
+
+.denSnow::before{
+    content:"";
+    position:absolute;
+    top:-38px;
+    left:30px;
+    width:330px;
+    height:80px;
+    background:
+        radial-gradient(
+            ellipse,
+            #ffffff 0%,
+            #f5fdff 70%,
+            #dff4fb 100%
+        );
+    border-radius:50%;
+    box-shadow:0 7px 10px rgba(90,160,190,.12);
+}
+
+/* Snowy roof peak */
+
+.denSnow::after{
+    content:"❄";
+    position:absolute;
+    top:-67px;
+    left:171px;
+    font-size:42px;
+    color:#ffffff;
+    text-shadow:0 2px 4px rgba(70,150,190,.25);
+}
+
+/* Entrance */
+
+.denHole{
+    position:absolute;
+    bottom:18px;
+    left:128px;
+    width:134px;
+    height:145px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 40%,
+            #ffc968 0%,
+            #9a6034 35%,
+            #4a2818 62%,
+            #21140d 100%
+        );
+
+    border-radius:
+        70px 70px 15px 15px;
+
+    box-shadow:
+        0 0 30px rgba(255,190,80,.55),
+        inset 0 10px 15px rgba(255,255,255,.08);
+}
+
+/* Entrance floor */
+
+.denHole::after{
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:14px;
+    width:106px;
+    height:18px;
+    background:#9c6137;
+    border-radius:50%;
+}
+
+/* Wooden supports */
+
+.beam{
+    position:absolute;
+    bottom:30px;
+    width:20px;
+    height:125px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #513019,
+            #ad7040,
+            #63381e
+        );
+
+    border-radius:9px;
+    box-shadow:2px 3px 5px rgba(0,0,0,.15);
+}
+
+.beam.left{
+    left:108px;
+    transform:rotate(-3deg);
+}
+
+.beam.right{
+    right:108px;
+    transform:rotate(3deg);
+}
+
+/* Fort flag */
+
+.fortFlag{
+    position:absolute;
+    top:-38px;
+    left:50%;
+    width:6px;
+    height:70px;
+    background:#704727;
+    transform:translateX(-50%);
+    z-index:5;
+}
+
+.fortFlag::after{
+    content:"🦊";
+    position:absolute;
+    left:3px;
+    top:0;
+    font-size:30px;
+}
+
+/* Fox */
+
+#fox{
+    position:absolute;
+    bottom:64px;
+    left:130px;
+    width:130px;
+    z-index:12;
+    transform-origin:center bottom;
+    filter:drop-shadow(0 5px 5px rgba(0,0,0,.15));
+}
+
+/* Fort lights */
+
+.fortLight{
+    position:absolute;
+    width:20px;
+    height:20px;
+    background:#ffd46a;
+    border-radius:50%;
+    box-shadow:
+        0 0 10px #ffd46a,
+        0 0 20px rgba(255,200,70,.5);
+    z-index:10;
+}
+
+.fortLight.left{
+    left:82px;
+    bottom:72px;
+}
+
+.fortLight.right{
+    right:82px;
+    bottom:72px;
+}
+
+/* Start button */
+
+#startBtn{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    padding:18px 45px;
+    font-size:24px;
+    border:none;
+    border-radius:50px;
+    background:#ff8c42;
+    color:white;
+    cursor:pointer;
+    box-shadow:0 8px 25px rgba(0,0,0,.25);
+    z-index:60;
+    font-family:inherit;
+}
+
+#startBtn:hover{
+    transform:translate(-50%,-50%) scale(1.05);
+}
+
+/* Snow */
+
+.flake{
+    position:absolute;
+    background:white;
+    border-radius:50%;
+    pointer-events:none;
+    opacity:.85;
+    z-index:2;
+}
+
+/* Snowballs */
+
+.snowball{
+    position:absolute;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            #ffffff 0%,
+            #ffffff 35%,
+            #dff6ff 75%,
+            #bde6f7 100%
+        );
+
+    border:2px solid #b7e0ef;
+
+    box-shadow:
+        0 2px 5px rgba(60,130,160,.2);
+
+    z-index:5;
+
+    animation:snowSpin .25s linear infinite;
+}
+
+@keyframes snowSpin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+/* Snowball trails */
+
+.snowTrail{
+    position:absolute;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:white;
+    opacity:.65;
+    pointer-events:none;
+    z-index:4;
+    animation:trailFade .45s forwards;
+}
+
+@keyframes trailFade{
+    from{
+        transform:scale(1);
+        opacity:.65;
+    }
+    to{
+        transform:scale(1.8);
+        opacity:0;
+    }
+}
+
+/* Targets */
+
+.target{
+    position:absolute;
+    z-index:8;
+    pointer-events:none;
+    transform-origin:center;
+}
+
+.target-body{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:64px;
+    height:64px;
+    border-radius:16px;
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #dff5ff
+        );
+    border:4px solid #9bd4ea;
+    box-shadow:
+        0 6px 12px rgba(50,120,150,.22),
+        inset 0 3px 5px rgba(255,255,255,.9);
+    font-size:34px;
+}
+
+.target.crystal .target-body{
+    border-radius:50%;
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            #ffffff,
+            #aee8ff 65%,
+            #6bc6ed
+        );
+}
+
+.target.crate .target-body{
+    background:
+        linear-gradient(
+            135deg,
+            #f5d49a,
+            #c68b4b
+        );
+    border-color:#9a6839;
+    border-radius:10px;
+}
+
+.target.lantern .target-body{
+    background:
+        linear-gradient(
+            145deg,
+            #fff1a5,
+            #ffb83e
+        );
+    border-color:#e69627;
+    border-radius:50%;
+}
+
+.target.flag .target-body{
+    background:
+        linear-gradient(
+            135deg,
+            #e9f8ff,
+            #ffffff
+        );
+    border-color:#7bbbd3;
+    border-radius:12px;
+}
+
+.target.bonus .target-body{
+    border-color:#ffd34d;
+    box-shadow:
+        0 0 18px rgba(255,211,77,.8),
+        0 6px 12px rgba(50,120,150,.2);
+}
+
+.target-hp{
+    position:absolute;
+    left:50%;
+    top:-10px;
+    transform:translateX(-50%);
+    width:58px;
+    height:6px;
+    border-radius:5px;
+    background:#b8d0db;
+    overflow:hidden;
+}
+
+.target-hp span{
+    display:block;
+    height:100%;
+    width:100%;
+    background:#ff8c42;
+    transition:width .15s;
+}
+
+.target-label{
+    position:absolute;
+    top:68px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:10px;
+    font-weight:bold;
+    color:#477080;
+    white-space:nowrap;
+    opacity:.8;
+}
+
+/* Impact */
+
+.puff{
+    position:absolute;
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    background:white;
+    opacity:.85;
+    pointer-events:none;
+    animation:puff .4s forwards;
+    z-index:15;
+}
+
+@keyframes puff{
+    from{
+        transform:scale(.2);
+        opacity:1;
+    }
+    to{
+        transform:scale(2);
+        opacity:0;
+    }
+}
+
+/* Hit flash */
+
+.hitFlash{
+    position:absolute;
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    border:5px solid white;
+    pointer-events:none;
+    z-index:16;
+    animation:hitFlash .35s forwards;
+}
+
+@keyframes hitFlash{
+    from{
+        transform:scale(.2);
+        opacity:1;
+    }
+    to{
+        transform:scale(1.4);
+        opacity:0;
+    }
+}
+
+/* Pickups */
+
+.snowPile{
+    position:absolute;
+    font-size:34px;
+    cursor:pointer;
+    z-index:11;
+    animation:bounce 1s infinite alternate;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.15));
+}
+
+@keyframes bounce{
+    from{
+        transform:translateY(0);
+    }
+    to{
+        transform:translateY(-8px);
+    }
+}
+
+/* Combo */
+
+#combo{
+    position:absolute;
+    top:105px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:30;
+    font-size:22px;
+    font-weight:bold;
+    color:#ff8c42;
+    opacity:0;
+    transition:opacity .2s;
+}
+
+/* Freeze */
+
+.frozen{
+    filter:
+        drop-shadow(0 0 12px #72d8ff)
+        saturate(.5);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="hud">
+
+        <h1>🦊 Fox's Snow Fort Defence</h1>
+
+        <p>
+            Aim with Mouse • Click to Fire • Keys 1, 2, 3 to Swap Skills
+        </p>
+
+        <div class="stats">
+
+            <div>
+                ⭐ Score:
+                <span id="score">0</span>
+            </div>
+
+            <div>
+                🌊 Wave:
+                <span id="waveLevel">1</span>
+            </div>
+
+            <div>
+                ❄️ Snowballs:
+                <span id="ammo">50</span>
+            </div>
+
+            <div>
+                🏰 Fort:
+                <span id="fortHealth">100%</span>
+            </div>
+
+            <div id="livesDisplay">
+                ❤️❤️❤️
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="combo"></div>
+
+    <div id="message"></div>
+
+    <div id="weaponDock">
+
+        <div class="weapon-slot active" id="slot1">
+            [1] Snowball
+            <small>READY</small>
+        </div>
+
+        <div class="weapon-slot" id="slot2">
+            [2] Triple Shot
+            <small id="tripleTimer">READY</small>
+        </div>
+
+        <div class="weapon-slot" id="slot3">
+            [3] Ice Freeze
+            <small id="freezeTimer">READY</small>
+        </div>
+
+    </div>
+
+    <button id="startBtn">
+        Start Adventure!
+    </button>
+
+    <div id="snow"></div>
+
+    <div id="snowballs"></div>
+
+    <div id="enemies"></div>
+
+    <div id="effects"></div>
+
+    <div id="fortContainer">
+
+        <div id="fort">
+
+            <div class="denSnow"></div>
+
+            <div class="denHole"></div>
+
+            <div class="beam left"></div>
+            <div class="beam right"></div>
+
+            <div class="fortFlag"></div>
+
+            <div class="fortLight left"></div>
+            <div class="fortLight right"></div>
+
+        </div>
+
+        <img
+            id="fox"
+            src="https://www.thetoyshop.com/medias/Fox-Sitting.png?context=bWFzdGVyfHJvb3R8MTE4OTV8aW1hZ2UvcG5nfGFERTNMMmd3WVM4eE1qZ3hOelF4TmpjNE1UZzFOQzlHYjNnZ0xTQlRhWFIwYVc1bkxuQnVad3wwNzJmNjVlYTJkNjQzZmVjOGZkOWYyMWZhYjUyZDA3Zjk2MTMxYzYzMDU2M2FjZTUxOGM5YzRmM2NlNjgyMjE5"
+            alt="Fox"
+        >
+
+    </div>
+
+</div>
+
+<script>
+
+const gameContainer = document.getElementById("game");
+const fox = document.getElementById("fox");
+const startBtn = document.getElementById("startBtn");
+const snowLayer = document.getElementById("snow");
+const snowballsLayer = document.getElementById("snowballs");
+const targetsLayer = document.getElementById("enemies");
+const effects = document.getElementById("effects");
+
+const scoreText = document.getElementById("score");
+const waveText = document.getElementById("waveLevel");
+const livesDisplay = document.getElementById("livesDisplay");
+const ammoText = document.getElementById("ammo");
+const fortHealthText = document.getElementById("fortHealth");
+
+const tripleTimer = document.getElementById("tripleTimer");
+const freezeTimer = document.getElementById("freezeTimer");
+const comboText = document.getElementById("combo");
+
+let score = 0;
+let lives = 3;
+let wave = 1;
+
+let fortHealth = 100;
+
+let combo = 0;
+let comboTimeout;
+
+let canThrow = true;
+
+let ammo = 50;
+let maxAmmo = 50;
+
+let running = false;
+let selectedWeapon = 1;
+
+let mouseX = 0;
+let mouseY = 0;
+
+let spawnTimer;
+let waveTimer;
+
+let weaponCooldowns = {
+
+    2:{
+        ready:true,
+        time:5,
+        remaining:0
+    },
+
+    3:{
+        ready:true,
+        time:12,
+        remaining:0
+    }
+
+};
+
+/*
+    Non-living targets.
+    Higher HP targets become more common as waves increase.
+*/
+
+const TARGET_TYPES = [
+
+    {
+        type:"crystal",
+        icon:"💎",
+        width:64,
+        height:64,
+        hp:1,
+        points:10,
+        speed:1.5
+    },
+
+    {
+        type:"crate",
+        icon:"📦",
+        width:64,
+        height:64,
+        hp:2,
+        points:20,
+        speed:1.25
+    },
+
+    {
+        type:"lantern",
+        icon:"🏮",
+        width:64,
+        height:64,
+        hp:1,
+        points:15,
+        speed:1.9
+    },
+
+    {
+        type:"flag",
+        icon:"🚩",
+        width:64,
+        height:64,
+        hp:2,
+        points:25,
+        speed:1.05
+    }
+
+];
+
+function startCooldown(weapon){
+
+    weaponCooldowns[weapon].ready = false;
+
+    weaponCooldowns[weapon].remaining =
+        weaponCooldowns[weapon].time;
+
+    const interval = setInterval(function(){
+
+        weaponCooldowns[weapon].remaining--;
+
+        updateWeaponDisplay();
+
+        if(
+            weaponCooldowns[weapon].remaining <= 0
+        ){
+
+            weaponCooldowns[weapon].ready = true;
+
+            clearInterval(interval);
+
+            updateWeaponDisplay();
+
+        }
+
+    },1000);
+
+}
+
+function updateWeaponDisplay(){
+
+    if(weaponCooldowns[2].ready){
+
+        tripleTimer.innerHTML = "READY ✅";
+
+    }else{
+
+        tripleTimer.innerHTML =
+            weaponCooldowns[2].remaining + "s ⏳";
+
+    }
+
+    if(weaponCooldowns[3].ready){
+
+        freezeTimer.innerHTML = "READY ✅";
+
+    }else{
+
+        freezeTimer.innerHTML =
+            weaponCooldowns[3].remaining + "s ⏳";
+
+    }
+
+}
+
+function updateLives(){
+
+    const full =
+        "❤️".repeat(lives);
+
+    const empty =
+        "🖤".repeat(3 - lives);
+
+    livesDisplay.innerHTML =
+        full + empty;
+
+}
+
+function updateFort(){
+
+    fortHealthText.innerHTML =
+        Math.max(0,fortHealth) + "%";
+
+    if(fortHealth <= 60){
+
+        document.getElementById("fort").style.filter =
+            "drop-shadow(0 0 10px rgba(255,150,70,.3))";
+
+    }
+
+    if(fortHealth <= 30){
+
+        document.getElementById("fort").style.filter =
+            "drop-shadow(0 0 15px rgba(255,70,50,.5))";
+
+    }
+
+}
+
+startBtn.onclick = function(){
+
+    running = true;
+
+    score = 0;
+    lives = 3;
+    wave = 1;
+    fortHealth = 100;
+    combo = 0;
+
+    ammo = maxAmmo;
+
+    scoreText.innerHTML = score;
+    waveText.innerHTML = wave;
+    ammoText.innerHTML = ammo;
+
+    updateLives();
+    updateFort();
+
+    startBtn.style.display = "none";
+
+    targetsLayer.innerHTML = "";
+    snowballsLayer.innerHTML = "";
+    effects.innerHTML = "";
+
+    startWaveSystem();
+
+    showMessage("Protect the Fort! 🏰");
+
+};
+
+function startWaveSystem(){
+
+    clearInterval(spawnTimer);
+    clearInterval(waveTimer);
+
+    spawnTimer = setInterval(function(){
+
+        if(running){
+
+            spawnTarget();
+
+        }
+
+    },1200);
+
+    waveTimer = setInterval(function(){
+
+        if(!running){
+
+            return;
+
+        }
+
+        wave++;
+
+        waveText.innerHTML = wave;
+
+        showMessage("Wave " + wave + "! ❄️");
+
+        if(wave % 3 === 0){
+
+            ammo = Math.min(
+                maxAmmo,
+                ammo + 10
+            );
+
+            ammoText.innerHTML = ammo;
+
+            showMessage("Fort Supplies +10 ❄️");
+
+        }
+
+    },12000);
+
+}
+
+window.addEventListener("mousemove",function(e){
+
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    if(!running){
+
+        return;
+
+    }
+
+    const fortRect =
+        document
+            .getElementById("fortContainer")
+            .getBoundingClientRect();
+
+    const fortCenterX =
+        fortRect.left +
+        fortRect.width / 2;
+
+    if(mouseX < fortCenterX){
+
+        fox.style.transform = "scaleX(-1)";
+
+    }else{
+
+        fox.style.transform = "scaleX(1)";
+
+    }
+
+});
+
+document.addEventListener("keydown",function(e){
+
+    if(
+        e.key === "1" ||
+        e.key === "2" ||
+        e.key === "3"
+    ){
+
+        document
+            .getElementById("slot" + selectedWeapon)
+            .classList.remove("active");
+
+        selectedWeapon =
+            parseInt(e.key);
+
+        document
+            .getElementById("slot" + selectedWeapon)
+            .classList.add("active");
+
+    }
+
+});
+
+function triggerScreenShake(){
+
+    gameContainer.style.transform =
+        "translate(" +
+        ((Math.random() - .5) * 10) +
+        "px," +
+        ((Math.random() - .5) * 10) +
+        "px)";
+
+    setTimeout(function(){
+
+        gameContainer.style.transform =
+            "translate(0,0)";
+
+    },80);
+
+}
+
+function createImpact(x,y){
+
+    const flash =
+        document.createElement("div");
+
+    flash.className = "hitFlash";
+
+    flash.style.left =
+        (x - 40) + "px";
+
+    flash.style.top =
+        (y - 40) + "px";
+
+    effects.appendChild(flash);
+
+    setTimeout(function(){
+
+        flash.remove();
+
+    },350);
+
+}
+
+function createPuff(x,y){
+
+    const puff =
+        document.createElement("div");
+
+    puff.className = "puff";
+
+    puff.style.left =
+        (x - 32) + "px";
+
+    puff.style.top =
+        (y - 32) + "px";
+
+    effects.appendChild(puff);
+
+    setTimeout(function(){
+
+        puff.remove();
+
+    },400);
+
+}
+
+function addCombo(points){
+
+    combo++;
+
+    clearTimeout(comboTimeout);
+
+    let multiplier = 1;
+
+    if(combo >= 10){
+
+        multiplier = 3;
+
+    }else if(combo >= 5){
+
+        multiplier = 2;
+
+    }
+
+    const finalPoints =
+        points * multiplier;
+
+    score += finalPoints;
+
+    scoreText.innerHTML = score;
+
+    if(combo >= 3){
+
+        comboText.innerHTML =
+            "🔥 " +
+            combo +
+            " TARGET STREAK ×" +
+            multiplier;
+
+        comboText.style.opacity = 1;
+
+    }
+
+    comboTimeout = setTimeout(function(){
+
+        combo = 0;
+
+        comboText.style.opacity = 0;
+
+    },2500);
+
+}
+
+function launchSnowball(
+    originX,
+    originY,
+    angleVectorX,
+    angleVectorY
+){
+
+    const ball =
+        document.createElement("div");
+
+    ball.className = "snowball";
+
+    ball.style.left =
+        originX + "px";
+
+    ball.style.top =
+        originY + "px";
+
+    snowballsLayer.appendChild(ball);
+
+    let bx = originX;
+    let by = originY;
+
+    const fly = setInterval(function(){
+
+        bx += angleVectorX;
+        by += angleVectorY;
+
+        ball.style.left =
+            bx + "px";
+
+        ball.style.top =
+            by + "px";
+
+        if(Math.random() > .6){
+
+            const trail =
+                document.createElement("div");
+
+            trail.className =
+                "snowTrail";
+
+            trail.style.left =
+                bx + "px";
+
+            trail.style.top =
+                by + "px";
+
+            snowballsLayer.appendChild(trail);
+
+            setTimeout(function(){
+
+                trail.remove();
+
+            },450);
+
+        }
+
+        const b =
+            ball.getBoundingClientRect();
+
+        const targets =
+            document.querySelectorAll(".target");
+
+        for(let target of targets){
+
+            const t =
+                target.getBoundingClientRect();
+
+            if(
+                b.left < t.right &&
+                b.right > t.left &&
+                b.top < t.bottom &&
+                b.bottom > t.top
+            ){
+
+                const hp =
+                    parseInt(target.dataset.hp);
+
+                const remaining =
+                    hp - 1;
+
+                target.dataset.hp =
+                    remaining;
+
+                const maxHp =
+                    parseInt(target.dataset.maxHp);
+
+                const healthBar =
+                    target.querySelector(
+                        ".target-hp span"
+                    );
+
+                healthBar.style.width =
+                    ((remaining / maxHp) * 100) + "%";
+
+                createImpact(
+                    t.left + t.width / 2,
+                    t.top + t.height / 2
+                );
+
+                if(remaining <= 0){
+
+                    const points =
+                        parseInt(
+                            target.dataset.points
+                        );
+
+                    createPuff(
+                        t.left + t.width / 2,
+                        t.top + t.height / 2
+                    );
+
+                    addCombo(points);
+
+                    if(target.dataset.bonus === "true"){
+
+                        score += 25;
+
+                        scoreText.innerHTML =
+                            score;
+
+                        showMessage(
+                            "BONUS TARGET! +25 ⭐"
+                        );
+
+                    }
+
+                    target.remove();
+
+                }else{
+
+                    target.style.transform =
+                        "scale(.9)";
+
+                    setTimeout(function(){
+
+                        if(target.isConnected){
+
+                            target.style.transform =
+                                "scale(1)";
+
+                        }
+
+                    },100);
+
+                }
+
+                ball.remove();
+
+                clearInterval(fly);
+
+                return;
+
+            }
+
+        }
+
+        /*
+            Snowballs disappear when they reach
+            the foreground snow line.
+        */
+
+        if(
+            by >
+            window.innerHeight - 105
+        ){
+
+            clearInterval(fly);
+
+            ball.remove();
+
+        }
+
+        if(
+            by < -30 ||
+            bx < -30 ||
+            bx > window.innerWidth + 30
+        ){
+
+            clearInterval(fly);
+
+            ball.remove();
+
+        }
+
+    },16);
+
+}
+
+window.addEventListener("mousedown",function(){
+
+    if(!running || !canThrow){
+
+        return;
+
+    }
+
+    if(
+        selectedWeapon === 2 &&
+        !weaponCooldowns[2].ready
+    ){
+
+        showMessage(
+            "Triple Shot recharging 🎯"
+        );
+
+        return;
+
+    }
+
+    if(
+        selectedWeapon === 3 &&
+        !weaponCooldowns[3].ready
+    ){
+
+        showMessage(
+            "Ice Freeze recharging 🧊"
+        );
+
+        return;
+
+    }
+
+    if(ammo <= 0){
+
+        showMessage(
+            "No snowballs! ❄️"
+        );
+
+        return;
+
+    }
+
+    ammo--;
+
+    ammoText.innerHTML =
+        ammo;
+
+    canThrow = false;
+
+    const fortRect =
+        document
+            .getElementById("fortContainer")
+            .getBoundingClientRect();
+
+    let bx =
+        fortRect.left +
+        fortRect.width / 2 -
+        12;
+
+    let by =
+        fortRect.top +
+        50;
+
+    const baseAngle =
+        Math.atan2(
+            mouseY - by,
+            mouseX - bx
+        );
+
+    const facing =
+        mouseX <
+        fortRect.left +
+        fortRect.width / 2
+            ? "scaleX(-1)"
+            : "scaleX(1)";
+
+    fox.style.transform =
+        facing + " scale(1.12)";
+
+    setTimeout(function(){
+
+        fox.style.transform =
+            facing;
+
+    },100);
+
+    if(selectedWeapon === 1){
+
+        launchSnowball(
+            bx,
+            by,
+            Math.cos(baseAngle) * 17,
+            Math.sin(baseAngle) * 17
+        );
+
+    }
+
+    else if(selectedWeapon === 2){
+
+        launchSnowball(
+            bx,
+            by,
+            Math.cos(baseAngle - .18) * 16,
+            Math.sin(baseAngle - .18) * 16
+        );
+
+        launchSnowball(
+            bx,
+            by,
+            Math.cos(baseAngle) * 16,
+            Math.sin(baseAngle) * 16
+        );
+
+        launchSnowball(
+            bx,
+            by,
+            Math.cos(baseAngle + .18) * 16,
+            Math.sin(baseAngle + .18) * 16
+        );
+
+        startCooldown(2);
+
+    }
+
+    else if(selectedWeapon === 3){
+
+        const targets =
+            document.querySelectorAll(".target");
+
+        targets.forEach(function(target){
+
+            target.classList.add("frozen");
+
+            target.dataset.frozen =
+                "true";
+
+        });
+
+        const fullFlash =
+            document.createElement("div");
+
+        fullFlash.style.cssText =
+            "position:absolute;" +
+            "width:100vw;" +
+            "height:100vh;" +
+            "background:rgba(127,208,255,.3);" +
+            "z-index:20;" +
+            "pointer-events:none;";
+
+        effects.appendChild(fullFlash);
+
+        setTimeout(function(){
+
+            fullFlash.remove();
+
+        },300);
+
+        setTimeout(function(){
+
+            document
+                .querySelectorAll(".target")
+                .forEach(function(target){
+
+                    target.classList.remove(
+                        "frozen"
+                    );
+
+                    target.dataset.frozen =
+                        "false";
+
+                });
+
+        },4500);
+
+        startCooldown(3);
+
+    }
+
+    setTimeout(function(){
+
+        canThrow = true;
+
+    },selectedWeapon === 2 ? 350 : 170);
+
+});
+
+function spawnTarget(){
+
+    if(!running){
+
+        return;
+
+    }
+
+    let availableTypes =
+        TARGET_TYPES.slice();
+
+    /*
+        Tougher targets become available
+        as the waves increase.
+    */
+
+    let typeConfig;
+
+    if(wave < 2){
+
+        typeConfig =
+            Math.random() > .45
+                ? TARGET_TYPES[0]
+                : TARGET_TYPES[2];
+
+    }else{
+
+        typeConfig =
+            availableTypes[
+                Math.floor(
+                    Math.random() *
+                    availableTypes.length
+                )
+            ];
+
+    }
+
+    const target =
+        document.createElement("div");
+
+    target.className =
+        "target " +
+        typeConfig.type;
+
+    target.style.width =
+        typeConfig.width + "px";
+
+    target.style.height =
+        typeConfig.height + "px";
+
+    target.dataset.hp =
+        typeConfig.hp;
+
+    target.dataset.maxHp =
+        typeConfig.hp;
+
+    target.dataset.points =
+        typeConfig.points;
+
+    target.dataset.frozen =
+        "false";
+
+    /*
+        Every so often create a golden bonus target.
+    */
+
+    const isBonus =
+        Math.random() < .12;
+
+    if(isBonus){
+
+        target.classList.add("bonus");
+
+        target.dataset.bonus =
+            "true";
+
+    }else{
+
+        target.dataset.bonus =
+            "false";
+
+    }
+
+    const body =
+        document.createElement("div");
+
+    body.className =
+        "target-body";
+
+    body.innerHTML =
+        typeConfig.icon;
+
+    const hpBar =
+        document.createElement("div");
+
+    hpBar.className =
+        "target-hp";
+
+    const hpFill =
+        document.createElement("span");
+
+    hpBar.appendChild(hpFill);
+
+    const label =
+        document.createElement("div");
+
+    label.className =
+        "target-label";
+
+    label.innerHTML =
+        isBonus
+            ? "BONUS"
+            : typeConfig.type.toUpperCase();
+
+    target.appendChild(hpBar);
+    target.appendChild(body);
+    target.appendChild(label);
+
+    targetsLayer.appendChild(target);
+
+    /*
+        Random entry side.
+    */
+
+    const side =
+        Math.floor(Math.random() * 4);
+
+    let x;
+    let y;
+
+    if(side === 0){
+
+        x = -80;
+        y = 130 + Math.random() * 220;
+
+    }else if(side === 1){
+
+        x = window.innerWidth + 80;
+        y = 130 + Math.random() * 220;
+
+    }else if(side === 2){
+
+        x = 100 + Math.random() *
+            (window.innerWidth - 200);
+
+        y = -80;
+
+    }else{
+
+        x = 100 + Math.random() *
+            (window.innerWidth - 200);
+
+        y = 80;
+
+    }
+
+    target.style.left =
+        x + "px";
+
+    target.style.top =
+        y + "px";
+
+    /*
+        The den becomes the target.
+    */
+
+    const fortRect =
+        document
+            .getElementById("fortContainer")
+            .getBoundingClientRect();
+
+    const targetX =
+        fortRect.left +
+        fortRect.width / 2 -
+        32;
+
+    const targetY =
+        fortRect.top +
+        110;
+
+    const baseAngle =
+        Math.atan2(
+            targetY - y,
+            targetX - x
+        );
+
+    /*
+        Difficulty scales with wave.
+    */
+
+    let speed =
+        typeConfig.speed +
+        wave * .13;
+
+    if(isBonus){
+
+        speed += .4;
+
+    }
+
+    let frozen = false;
+
+    const move =
+        setInterval(function(){
+
+            if(
+                !running ||
+                !target.isConnected
+            ){
+
+                clearInterval(move);
+
+                return;
+
+            }
+
+            if(
+                target.dataset.frozen ===
+                "true"
+            ){
+
+                frozen = true;
+
+            }else{
+
+                frozen = false;
+
+            }
+
+            const actualSpeed =
+                frozen
+                    ? 0
+                    : speed;
+
+            x +=
+                Math.cos(baseAngle) *
+                actualSpeed;
+
+            y +=
+                Math.sin(baseAngle) *
+                actualSpeed;
+
+            target.style.left =
+                x + "px";
+
+            target.style.top =
+                y + "px";
+
+            /*
+                Small wobble makes the targets
+                feel less robotic.
+            */
+
+            const wobble =
+                Math.sin(
+                    Date.now() / 180
+                ) * 2;
+
+            target.style.transform =
+                "translateY(" +
+                wobble +
+                "px)";
+
+            const distance =
+                Math.hypot(
+                    targetX - x,
+                    targetY - y
+                );
+
+            if(distance < 65){
+
+                clearInterval(move);
+
+                target.remove();
+
+                damageFort();
+
+            }
+
+        },16);
+
+}
+
+function damageFort(){
+
+    fortHealth -=
+        wave >= 5
+            ? 12
+            : 8;
+
+    lives =
+        Math.max(
+            0,
+            Math.ceil(fortHealth / 34)
+        );
+
+    updateFort();
+    updateLives();
+
+    triggerScreenShake();
+
+    showMessage(
+        "The Fort was hit! 🏰"
+    );
+
+    combo = 0;
+
+    if(fortHealth <= 0){
+
+        gameOver();
+
+    }
+
+}
+
+function gameOver(){
+
+    running = false;
+
+    clearInterval(spawnTimer);
+    clearInterval(waveTimer);
+
+    targetsLayer.innerHTML = "";
+
+    startBtn.style.display =
+        "block";
+
+    startBtn.innerHTML =
+        "Fort Fallen! Play Again 🦊🏰";
+
+    showMessage(
+        "Final Score: " + score
+    );
+
+}
+
+function createSnow(){
+
+    const flake =
+        document.createElement("div");
+
+    flake.className =
+        "flake";
+
+    const size =
+        3 + Math.random() * 8;
+
+    flake.style.width =
+        size + "px";
+
+    flake.style.height =
+        size + "px";
+
+    flake.style.left =
+        Math.random() *
+        window.innerWidth +
+        "px";
+
+    flake.style.top =
+        "-20px";
+
+    snowLayer.appendChild(flake);
+
+    let y = -20;
+
+    let drift =
+        (Math.random() - .5) * 1.5;
+
+    const fall =
+        setInterval(function(){
+
+            y +=
+                2 + size / 3;
+
+            flake.style.top =
+                y + "px";
+
+            flake.style.left =
+                parseFloat(
+                    flake.style.left
+                ) + drift + "px";
+
+            if(
+                y >
+                window.innerHeight
+            ){
+
+                clearInterval(fall);
+
+                flake.remove();
+
+            }
+
+        },16);
+
+}
+
+function showMessage(text){
+
+    const message =
+        document.getElementById(
+            "message"
+        );
+
+    message.innerHTML =
+        text;
+
+    message.style.opacity =
+        1;
+
+    setTimeout(function(){
+
+        message.style.opacity =
+            0;
+
+    },1100);
+
+}
+
+function spawnSnowPile(){
+
+    if(!running){
+
+        return;
+
+    }
+
+    const pile =
+        document.createElement("div");
+
+    pile.className =
+        "snowPile";
+
+    pile.innerHTML =
+        "❄️";
+
+    pile.style.left =
+        50 +
+        Math.random() *
+        (window.innerWidth - 100) +
+        "px";
+
+    pile.style.top =
+        130 +
+        Math.random() *
+        260 +
+        "px";
+
+    snowLayer.appendChild(pile);
+
+    pile.onclick = function(){
+
+        ammo =
+            Math.min(
+                maxAmmo,
+                ammo + 10
+            );
+
+        ammoText.innerHTML =
+            ammo;
+
+        showMessage(
+            "+10 Snowballs ❄️"
+        );
+
+        pile.remove();
+
+    };
+
+    setTimeout(function(){
+
+        if(pile.isConnected){
+
+            pile.remove();
+
+        }
+
+    },7000);
+
+}
+
+setInterval(function(){
+
+    if(running){
+
+        spawnSnowPile();
+
+    }
+
+},9000);
+
+setInterval(createSnow,100);
+
+</script>
+
+</body>
+</html>

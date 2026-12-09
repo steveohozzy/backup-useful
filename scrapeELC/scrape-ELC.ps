@@ -1,0 +1,554 @@
+
+# ============================================================
+# THE TOY SHOP - EARLY LEARNING CENTRE PRODUCT EXPORT
+# No npm, Node.js, Playwright or external modules required.
+# Designed for Windows PowerShell 5.1+
+# ============================================================
+
+$StartUrl = "https://www.thetoyshop.com/brands/early-learning-centre"
+$OutputFile = Join-Path $PSScriptRoot "early-learning-centre-products.json"
+
+$Headers = @{
+    "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    "Accept-Language" = "en-GB,en;q=0.9"
+}
+
+$ProductUrls = @{}
+$VisitedPages = @{}
+$Products = [System.Collections.Generic.List[object]]::new()
+
+function Get-Page {
+    param([string]$Url)
+
+    try {
+        Write-Host "Downloading: $Url" -ForegroundColor DarkGray
+
+        $Response = Invoke-WebRequest `
+            -Uri $Url `
+            -Headers $Headers `
+            -UseBasicParsing `
+            -TimeoutSec 45
+
+        return $Response.Content
+    }
+    catch {
+        Write-Host "Page request failed: $Url" -ForegroundColor Red
+        Write-Host $_.Exception.Message
+        return $null
+    }
+}
+
+function Get-AbsoluteUrl {
+    param(
+        [string]$Url,
+        [string]$BaseUrl
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Url)) {
+        return ""
+    }
+
+    try {
+        return ([System.Uri]::new(
+            [System.Uri]$BaseUrl,
+            $Url
+        )).AbsoluteUri.Split("?")[0]
+    }
+    catch {
+        return ""
+    }
+}
+
+function Get-CleanText {
+    param([string]$Value)
+
+    if (!$Value) { return "" }
+
+    $Value = [System.Net.WebUtility]::HtmlDecode($Value)
+    $Value = [regex]::Replace($Value, '<[^>]+>', ' ')
+    $Value = [regex]::Replace($Value, '\s+', ' ')
+
+    return $Value.Trim()
+}
+
+function Get-Meta {
+    param(
+        [string]$Html,
+        [string]$Name
+    )
+
+    $Pattern = '<meta[^>]+(?:name|property)=["'']' +
+        [regex]::Escape($Name) +
+        '["''][^>]+content=["'']([^"'']*)'
+
+    $Match = [regex]::Match(
+        $Html,
+        $Pattern,
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+    )
+
+    if (!$Match.Success) {
+        $Pattern = '<meta[^>]+content=["'']([^"'']*)["''][^>]+(?:name|property)=["'']' +
+            [regex]::Escape($Name) + '["'']'
+
+        $Match = [regex]::Match(
+            $Html,
+            $Pattern,
+            [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+        )
+    }
+
+    if ($Match.Success) {
+        return [System.Net.WebUtility]::HtmlDecode($Match.Groups[1].Value)
+    }
+
+    return ""
+}
+
+function Get-ListingLinks {
+    param(
+        [string]$Html,
+        [string]$BaseUrl
+    )
+
+    $Matches = [regex]::Matches(
+        $Html,
+        '<a\b[^>]*href=["'']([^"'']+)["''][^>]*>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+    )
+
+    foreach ($Match in $Matches) {
+        $Href = [System.Net.WebUtility]::HtmlDecode(
+            $Match.Groups[1].Value
+        )
+
+        if ($Href -match '/p/') {
+            $Url = Get-AbsoluteUrl $Href $BaseUrl
+
+            if ($Url -match '^https://www\.thetoyshop\.com/') {
+                $Url
+            }
+        }
+    }
+}
+
+function Get-NextPages {
+    param(
+        [string]$Html,
+        [string]$BaseUrl
+    )
+
+    $Matches = [regex]::Matches(
+        $Html,
+        '<a\b[^>]*href=["'']([^"'']+)["''][^>]*>(.*?)</a>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor
+        [System.Text.RegularExpressions.RegexOptions]::Singleline
+    )
+
+    foreach ($Match in $Matches) {
+        $Href = [System.Net.WebUtility]::HtmlDecode(
+            $Match.Groups[1].Value
+        )
+
+        $LinkText = Get-CleanText $Match.Groups[2].Value
+
+        if (
+            $Href -match 'page=|currentPage=|sort=' -or
+            $LinkText -match '^(Next|>|[0-9]+)$'
+        ) {
+            $Url = Get-AbsoluteUrl $Href $BaseUrl
+
+            if (
+                $Url -like "https://www.thetoyshop.com/brands/early-learning-centre*"
+            ) {
+                $Url
+            }
+        }
+    }
+}
+
+function Get-ProductData {
+    param([string]$Url)
+
+    $Html = Get-Page $Url
+
+    if (!$Html) {
+        return $null
+    }
+
+    Write-Host "Extracting product details..." -ForegroundColor Cyan
+
+    # Extract JSON-LD structured data
+    $JsonLd = @()
+
+    $Scripts = [regex]::Matches(
+        $Html,
+        '<script[^>]+type=["'']application/ld\+json["''][^>]*>(.*?)</script>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor
+        [System.Text.RegularExpressions.RegexOptions]::Singleline
+    )
+
+    foreach ($Script in $Scripts) {
+        try {
+            $JsonLd += ,(ConvertFrom-Json -InputObject $Script.Groups[1].Value)
+        }
+        catch {}
+    }
+
+    # Find Product schema, including nested graphs
+    $Schema = $null
+
+    foreach ($Item in $JsonLd) {
+        if ($Item.'@type' -eq "Product") {
+            $Schema = $Item
+        }
+
+        if ($Item.'@graph') {
+            foreach ($GraphItem in $Item.'@graph') {
+                if ($GraphItem.'@type' -eq "Product") {
+                    $Schema = $GraphItem
+                }
+            }
+        }
+    }
+
+    # Extract page title
+    $Title = ""
+
+    $H1 = [regex]::Match(
+        $Html,
+        '<h1[^>]*>(.*?)</h1>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor
+        [System.Text.RegularExpressions.RegexOptions]::Singleline
+    )
+
+    if ($H1.Success) {
+        $Title = Get-CleanText $H1.Groups[1].Value
+    }
+
+    if (!$Title -and $Schema) {
+        $Title = $Schema.name
+    }
+
+    # Extract images
+    $Images = @()
+
+    if ($Schema -and $Schema.image) {
+        if ($Schema.image -is [array]) {
+            foreach ($Image in $Schema.image) {
+                if ($Image -is [string]) {
+                    $Images += $Image
+                }
+                elseif ($Image.url) {
+                    $Images += $Image.url
+                }
+            }
+        }
+        elseif ($Schema.image -is [string]) {
+            $Images += $Schema.image
+        }
+        elseif ($Schema.image.url) {
+            $Images += $Schema.image.url
+        }
+    }
+
+    $ImageMatches = [regex]::Matches(
+        $Html,
+        '<img\b[^>]*>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+    )
+
+    foreach ($ImageTag in $ImageMatches) {
+        $Tag = $ImageTag.Value
+
+        foreach ($Attribute in @("src", "data-src", "data-original", "data-zoom-image")) {
+            $ImageMatch = [regex]::Match(
+                $Tag,
+                '(?:' + $Attribute + ')=["'']([^"'']+)["'']',
+                [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+            )
+
+            if ($ImageMatch.Success) {
+                $ImageUrl = $ImageMatch.Groups[1].Value
+
+                if ($ImageUrl -match '^https?://' -or $ImageUrl.StartsWith('/')) {
+                    $Images += Get-AbsoluteUrl $ImageUrl $Url
+                }
+            }
+        }
+    }
+
+    $Images = @($Images | Where-Object {
+        $_ -and $_ -notmatch 'logo|sprite|payment|icon'
+    } | Select-Object -Unique)
+
+    # Extract product price and offers
+    $Offers = $null
+
+    if ($Schema -and $Schema.offers) {
+        if ($Schema.offers -is [array]) {
+            $Offers = $Schema.offers[0]
+        }
+        else {
+            $Offers = $Schema.offers
+        }
+    }
+
+    $Price = ""
+    $Currency = "GBP"
+    $Availability = ""
+
+    if ($Offers) {
+        $Price = $Offers.price
+        $Currency = $Offers.priceCurrency
+        $Availability = $Offers.availability
+    }
+
+    if (!$Price) {
+        $Price = Get-Meta $Html "product:price:amount"
+    }
+
+    # Extract product number
+    $Sku = ""
+
+    if ($Schema -and $Schema.sku) {
+        $Sku = $Schema.sku
+    }
+
+    if (!$Sku -and $Url -match '/p/([^/?]+)') {
+        $Sku = $Matches[1]
+    }
+
+    # Extract product description
+    $Description = ""
+
+    if ($Schema -and $Schema.description) {
+        $Description = Get-CleanText $Schema.description
+    }
+
+    if (!$Description) {
+        $Description = Get-Meta $Html "description"
+    }
+
+    # Extract canonical URL
+    $Canonical = [regex]::Match(
+        $Html,
+        '<link[^>]+rel=["'']canonical["''][^>]+href=["'']([^"'']+)',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+    )
+
+    $CanonicalUrl = $Url
+
+    if ($Canonical.Success) {
+        $CanonicalUrl = Get-AbsoluteUrl $Canonical.Groups[1].Value $Url
+    }
+
+    # Capture page text as a fallback for additional product information
+    $BodyMatch = [regex]::Match(
+        $Html,
+        '<body[^>]*>(.*?)</body>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor
+        [System.Text.RegularExpressions.RegexOptions]::Singleline
+    )
+
+    $PageText = ""
+
+    if ($BodyMatch.Success) {
+        $PageText = Get-CleanText $BodyMatch.Groups[1].Value
+    }
+
+    $Age = ""
+    if ($PageText -match '(?i)(?:Age|Suitable for ages?)\s*:?\s*([0-9]+\s*(?:months?|years?)(?:\s*(?:to|-)\s*[0-9]+\s*(?:months?|years?))?)') {
+        $Age = $Matches[1]
+    }
+
+    $Manufacturer = ""
+    if ($PageText -match '(?i)Manufacturer\s*:?\s*([^|]+?)(?:Manufacturer Number|EAN|Barcode)') {
+        $Manufacturer = $Matches[1].Trim()
+    }
+
+    $ManufacturerNumber = ""
+    if ($PageText -match '(?i)Manufacturer Number\s*:?\s*([A-Z0-9-]+)') {
+        $ManufacturerNumber = $Matches[1]
+    }
+
+    $Ean = ""
+    if ($PageText -match '(?i)(?:EAN|Barcode)\s*:?\s*([0-9]{8,14})') {
+        $Ean = $Matches[1]
+    }
+
+    # Capture all table specifications
+    $Specifications = @{}
+
+    $Tables = [regex]::Matches(
+        $Html,
+        '<tr[^>]*>(.*?)</tr>',
+        [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor
+        [System.Text.RegularExpressions.RegexOptions]::Singleline
+    )
+
+    foreach ($TableRow in $Tables) {
+        $Cells = [regex]::Matches(
+            $TableRow.Groups[1].Value,
+            '<t[dh][^>]*>(.*?)</t[dh]>',
+            [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor
+            [System.Text.RegularExpressions.RegexOptions]::Singleline
+        )
+
+        if ($Cells.Count -ge 2) {
+            $Key = Get-CleanText $Cells[0].Groups[1].Value
+            $Value = Get-CleanText $Cells[1].Groups[1].Value
+
+            if ($Key -and $Value) {
+                $Specifications[$Key] = $Value
+            }
+        }
+    }
+
+    return [PSCustomObject]@{
+        objectID = $Sku
+        sku = $Sku
+        name = $Title
+        url = $Url
+        canonicalUrl = $CanonicalUrl
+        description = $Description
+        price = $Price
+        currency = $Currency
+        availability = $Availability
+        ageRange = $Age
+        ean = $Ean
+        manufacturer = $Manufacturer
+        manufacturerNumber = $ManufacturerNumber
+        images = @($Images)
+        specifications = $Specifications
+        breadcrumbs = @()
+        features = @()
+        productDetailsText = $PageText
+        rawProductData = $JsonLd
+    }
+}
+
+# ============================================================
+# STEP 1 - FIND ALL LISTING PAGES AND PRODUCT LINKS
+# ============================================================
+
+Write-Host ""
+Write-Host "EARLY LEARNING CENTRE PRODUCT EXPORT" -ForegroundColor Yellow
+Write-Host "====================================" -ForegroundColor Yellow
+Write-Host ""
+
+$Queue = [System.Collections.Generic.Queue[string]]::new()
+$Queue.Enqueue($StartUrl)
+
+while ($Queue.Count -gt 0) {
+
+    $PageUrl = $Queue.Dequeue()
+
+    if ($VisitedPages.ContainsKey($PageUrl)) {
+        continue
+    }
+
+    $VisitedPages[$PageUrl] = $true
+
+    $Html = Get-Page $PageUrl
+
+    if (!$Html) {
+        continue
+    }
+
+    $Links = @(Get-ListingLinks $Html $PageUrl)
+
+    foreach ($Link in $Links) {
+        if (!$ProductUrls.ContainsKey($Link)) {
+            $ProductUrls[$Link] = $true
+            Write-Host "Product found: $Link" -ForegroundColor Green
+        }
+    }
+
+    $NextPages = @(Get-NextPages $Html $PageUrl)
+
+    foreach ($NextPage in $NextPages) {
+        if (
+            !$VisitedPages.ContainsKey($NextPage) -and
+            $NextPage -ne $PageUrl
+        ) {
+            $Queue.Enqueue($NextPage)
+        }
+    }
+
+    Write-Host "Total unique products: $($ProductUrls.Count)" -ForegroundColor Cyan
+
+    Start-Sleep -Milliseconds 500
+}
+
+# ============================================================
+# STEP 2 - SCRAPE EVERY PRODUCT
+# ============================================================
+
+Write-Host ""
+Write-Host "Starting product detail extraction..." -ForegroundColor Yellow
+Write-Host ""
+
+$ProductList = @($ProductUrls.Keys)
+$Counter = 0
+
+foreach ($ProductUrl in $ProductList) {
+
+    $Counter++
+
+    Write-Progress `
+        -Activity "Scraping ELC products" `
+        -Status "$Counter of $($ProductList.Count)" `
+        -PercentComplete (($Counter / $ProductList.Count) * 100)
+
+    Write-Host "[$Counter/$($ProductList.Count)] $ProductUrl" -ForegroundColor Cyan
+
+    $Product = Get-ProductData $ProductUrl
+
+    if ($Product) {
+        $Products.Add($Product)
+
+        # Save progress every 5 products
+        if ($Counter % 5 -eq 0) {
+            $Export = [PSCustomObject]@{
+                source = $StartUrl
+                exportedAt = (Get-Date).ToUniversalTime().ToString("o")
+                productCount = $Products.Count
+                products = @($Products)
+            }
+
+            $Export | ConvertTo-Json -Depth 40 |
+                Set-Content -Path $OutputFile -Encoding UTF8
+
+            Write-Host "Progress saved: $($Products.Count) products" -ForegroundColor Green
+        }
+    }
+
+    Start-Sleep -Milliseconds 500
+}
+
+# ============================================================
+# STEP 3 - FINAL JSON EXPORT
+# ============================================================
+
+$FinalExport = [PSCustomObject]@{
+    source = $StartUrl
+    exportedAt = (Get-Date).ToUniversalTime().ToString("o")
+    productCount = $Products.Count
+    products = @($Products)
+}
+
+$FinalExport | ConvertTo-Json -Depth 40 |
+    Set-Content -Path $OutputFile -Encoding UTF8
+
+Write-Progress -Activity "Scraping ELC products" -Completed
+
+Write-Host ""
+Write-Host "====================================" -ForegroundColor Yellow
+Write-Host "EXPORT COMPLETE" -ForegroundColor Green
+Write-Host "Products exported: $($Products.Count)" -ForegroundColor Green
+Write-Host "Output file: $OutputFile" -ForegroundColor Green
+Write-Host "====================================" -ForegroundColor Yellow
+Write-Host ""
+
+Read-Host "Press ENTER to close"

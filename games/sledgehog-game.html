@@ -1,0 +1,3591 @@
+<style>
+  #leaderboard {
+  width: min(440px, 92vw);
+  margin-top: 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+#leaderboard h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: white;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.leaderboard-row:last-child {
+  border-bottom: none;
+}
+
+.leaderboard-position {
+  font-size: 14px;
+  color: #bae6fd;
+}
+
+.leaderboard-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.leaderboard-score {
+  color: #fde68a;
+  font-weight: 1000;
+}
+
+#leaderboard-form {
+  width: min(440px, 92vw);
+  margin-top: 8px;
+}
+
+#leaderboard-name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 800;
+  outline: none;
+  text-align: center;
+}
+
+#leaderboard-submit {
+  margin-top: 8px;
+}
+
+#leaderboard-message {
+  min-height: 16px;
+  margin-top: 5px;
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+#leaderboard-loading {
+  color: #dbeafe;
+  font-size: 12px;
+  padding: 5px 0;
+}
+
+@media (max-height: 700px) {
+  #leaderboard {
+    margin-top: 6px;
+    padding: 8px 12px;
+  }
+
+  .leaderboard-row {
+    padding: 4px;
+  }
+
+  #leaderboard-form {
+    margin-top: 5px;
+  }
+
+  #leaderboard-name {
+    padding: 8px 12px;
+  }
+
+  #leaderboard-submit {
+    margin-top: 5px;
+  }
+}
+  #game-wrapper {
+    position: relative;
+    font-family: "Nunito Bold", "Tahoma Bold", sans-serif;
+  }
+  #game-container {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 10px);
+    height: calc(100dvh - 10px);
+    max-height: calc(100vh - 10px);
+    overflow: hidden;
+    background: linear-gradient(
+      180deg,
+      #38bdf8 0%,
+      #7dd3fc 22%,
+      #dff6ff 48%,
+      #f8fafc 100%
+    );
+    touch-action: none;
+    isolation: isolate;
+  }
+
+  .sledge-game-section #game-container {
+    height: calc(100vh - 10px);
+    height: calc(100dvh - 10px);
+    min-height: 0;
+  }
+
+  #sky {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse at 50% 8%,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.35) 20%,
+        transparent 42%
+      ),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 45%);
+  }
+
+  .mountain {
+    position: absolute;
+    bottom: 43%;
+    width: 0;
+    height: 0;
+    border-left: 180px solid transparent;
+    border-right: 180px solid transparent;
+    border-bottom: 230px solid rgba(125, 211, 252, 0.38);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .mountain.m1 {
+    left: -170px;
+  }
+
+  .mountain.m2 {
+    left: 24%;
+    transform: scale(1.25);
+    opacity: 0.7;
+  }
+
+  .mountain.m3 {
+    right: -190px;
+    transform: scale(0.9);
+  }
+
+  .mountain.m4 {
+    left: 8%;
+    transform: scale(0.65);
+    opacity: 0.5;
+  }
+
+  .bg-snowflake {
+    position: absolute;
+    top: -40px;
+    color: white;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0.8;
+    animation: snowFall linear infinite;
+  }
+
+  @keyframes snowFall {
+    0% {
+      transform: translate3d(0, -40px, 0) rotate(0deg);
+    }
+
+    100% {
+      transform: translate3d(35px, 110vh, 0) rotate(180deg);
+    }
+  }
+
+  .stage-snow {
+    position: absolute;
+    top: -100px;
+    pointer-events: none;
+    z-index: 12;
+    width: 18px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    opacity: 0.9;
+    will-change: transform, top;
+    animation: stageSnowFall linear infinite;
+  }
+
+  .stage-snow.large {
+    width: 34px;
+    height: 21px;
+    opacity: 0.72;
+  }
+
+  .stage-snow.small {
+    width: 10px;
+    height: 7px;
+    opacity: 0.8;
+  }
+
+  .stage-snow.wobble {
+    animation-name: stageSnowWobble;
+  }
+
+  @keyframes stageSnowFall {
+    0% {
+      transform: translate3d(0, -80px, 0) rotate(0deg);
+    }
+
+    50% {
+      transform: translate3d(35px, 50vh, 0) rotate(180deg);
+    }
+
+    100% {
+      transform: translate3d(-20px, 115vh, 0) rotate(360deg);
+    }
+  }
+
+  @keyframes stageSnowWobble {
+    0% {
+      transform: translate3d(0, -80px, 0) rotate(-10deg);
+    }
+
+    25% {
+      transform: translate3d(45px, 25vh, 0) rotate(15deg);
+    }
+
+    50% {
+      transform: translate3d(-30px, 50vh, 0) rotate(-20deg);
+    }
+
+    75% {
+      transform: translate3d(40px, 75vh, 0) rotate(20deg);
+    }
+
+    100% {
+      transform: translate3d(-15px, 115vh, 0) rotate(40deg);
+    }
+  }
+
+  #ski-slope {
+    position: absolute;
+    top: -5%;
+    left: 50%;
+    width: min(850px, 88vw);
+    height: 110%;
+    transform: translateX(-50%) perspective(900px) rotateX(7deg);
+    transform-origin: center top;
+    z-index: 2;
+    overflow: hidden;
+    background: linear-gradient(
+      90deg,
+      #64748b 0%,
+      #cbd5e1 4%,
+      #ffffff 10%,
+      #f8fafc 22%,
+      #ffffff 50%,
+      #f8fafc 78%,
+      #ffffff 90%,
+      #cbd5e1 96%,
+      #64748b 100%
+    );
+    box-shadow:
+      inset 35px 0 50px rgba(15, 23, 42, 0.15),
+      inset -35px 0 50px rgba(15, 23, 42, 0.15);
+  }
+
+  #slope-left-bank,
+  #slope-right-bank {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 16%;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(100, 116, 139, 0.9),
+      rgba(255, 255, 255, 0.9) 45%,
+      rgba(255, 255, 255, 0.1)
+    );
+  }
+
+  #slope-left-bank {
+    left: 0;
+    transform: skewY(1.5deg) translateX(-5%);
+  }
+
+  #slope-right-bank {
+    right: 0;
+    transform: scaleX(-1) skewY(1.5deg) translateX(-5%);
+  }
+
+  #track-perspective {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(56, 189, 248, 0.04),
+      transparent 20%,
+      rgba(255, 255, 255, 0.25) 50%,
+      transparent 80%,
+      rgba(56, 189, 248, 0.04)
+    );
+  }
+
+  #track-grooves {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: 0.55;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 110px,
+      rgba(125, 211, 252, 0.16) 111px,
+      rgba(125, 211, 252, 0.16) 114px,
+      transparent 115px
+    );
+    animation: trackMove 0.7s linear infinite;
+  }
+
+  @keyframes trackMove {
+    from {
+      background-position-y: 0;
+    }
+
+    to {
+      background-position-y: 160px;
+    }
+  }
+
+  #speed-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .speed-line {
+    position: absolute;
+    width: 2px;
+    height: 45px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.8);
+    animation: speedLine linear infinite;
+  }
+
+  @keyframes speedLine {
+    from {
+      transform: translateY(-100px) scaleY(0.5);
+      opacity: 0;
+    }
+
+    15% {
+      opacity: 0.8;
+    }
+
+    to {
+      transform: translateY(110vh) scaleY(2);
+      opacity: 0;
+    }
+  }
+
+#hedgehog {
+    position: absolute;
+    left: 50%;
+    bottom: 9%;
+    width: clamp(90px, 11vw, 145px);
+    height: clamp(90px, 11vw, 145px);
+    margin-left: calc(clamp(90px, 11vw, 145px) / -2);
+    z-index: 20;
+    will-change: left, transform;
+    transform: rotate(180deg);
+    filter: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+#hedgehog img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 3;
+    transform: rotate(180deg);
+    filter: none;
+    box-shadow: none;
+}
+
+#hedgehog::before,
+#hedgehog::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 92%;
+    width: 28px;
+    height: 20px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    background: #b5c4d5;
+    box-shadow:
+        -10px -5px 0 -2px #c0ccda,
+        10px 2px 0 -3px #adbed1,
+        -4px 9px 0 -4px #c9d4e0,
+        16px -8px 0 -5px #b5c4d5,
+        -15px 5px 0 -5px #c0ccda;
+}
+
+#hedgehog::before,
+#hedgehog::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 92%;
+    width: 28px;
+    height: 20px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    background: #c2cede;
+    box-shadow:
+        -10px -5px 0 -2px #cbd5e1,
+        10px 2px 0 -3px #bac9da,
+        -4px 9px 0 -4px #d4deea,
+        16px -8px 0 -5px #c2cede,
+        -15px 5px 0 -5px #cbd5e1;
+}
+
+#hedgehog::before {
+    animation: sled-snow-burst 0.6s ease-out infinite;
+}
+
+#hedgehog::after {
+    width: 22px;
+    height: 16px;
+    animation: sled-snow-burst 0.6s ease-out infinite;
+    animation-delay: 0.3s;
+}
+
+@keyframes sled-snow-burst {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, 32px) scale(1.4);
+    }
+}
+
+  #shield {
+    position: absolute;
+    inset: -18%;
+    border-radius: 50%;
+    border: 3px solid rgba(250, 204, 21, 0.9);
+    background: radial-gradient(
+      circle,
+      rgba(250, 204, 21, 0.2),
+      rgba(56, 189, 248, 0.08) 55%,
+      transparent 70%
+    );
+    opacity: 0;
+    transform: scale(0.65);
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+    z-index: 1;
+  }
+
+  #hedgehog.shielded #shield {
+    opacity: 1;
+    transform: scale(1);
+    animation: shieldPulse 1s ease-in-out infinite;
+  }
+
+  @keyframes shieldPulse {
+    0%,
+    100% {
+      box-shadow:
+        0 0 15px rgba(250, 204, 21, 0.65),
+        0 0 35px rgba(250, 204, 21, 0.3);
+    }
+
+    50% {
+      box-shadow:
+        0 0 30px rgba(250, 204, 21, 1),
+        0 0 65px rgba(250, 204, 21, 0.5);
+    }
+  }
+
+  .item {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 14;
+    will-change: top, transform;
+  }
+
+  .collectible {
+    width: 55px;
+    height: 55px;
+    font-size: clamp(32px, 4vw, 46px);
+    filter: drop-shadow(0 8px 8px rgba(15, 23, 42, 0.22));
+  }
+
+  .collectible img {
+    width: 55px;
+    height: 55px;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .collectible-present {
+    width: 55px;
+    height: 55px;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    vertical-align: middle;
+  }
+
+  .present-inline {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .collectible::after {
+    content: "";
+    position: absolute;
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    filter: blur(10px);
+    z-index: -1;
+  }
+
+  .tree-obstacle {
+    width: clamp(120px, 16vw, 210px);
+    height: clamp(140px, 20vw, 250px);
+    background-image: url("https://www.thetoyshop.com/medias/Tree-Light.png?context=bWFzdGVyfHJvb3R8MTI1NTJ8aW1hZ2UvcG5nfGFEbGpMMmhsTXk4eE1qZ3hOelF6T1RZNE5qWTROaTlVY21WbElFeHBaMmgwTG5CdVp3fDNkMzllYzMwZjZmNWY5OGY2NzE0ZmUxOTUwOGU5NmMzODAxOWE1ZTY1YzlmYTNlY2ZlZDM1OGY4OTlmZjgzMTA");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: drop-shadow(0 20px 18px rgba(15, 23, 42, 0.45));
+  }
+
+  .collect-pop {
+    animation: collectPop 0.35s ease forwards !important;
+  }
+
+  @keyframes collectPop {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    45% {
+      opacity: 1;
+      transform: scale(1.7);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(2.3);
+    }
+  }
+
+  .floating-score {
+    position: absolute;
+    z-index: 40;
+    pointer-events: none;
+    color: white;
+    font-size: 22px;
+    font-weight: 1000;
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    animation: floatScore 0.7s ease forwards;
+  }
+
+  .floating-score img,
+  .floating-score svg {
+    width: 20px;
+  }
+
+  @keyframes floatScore {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.7);
+    }
+
+    20% {
+      opacity: 1;
+      transform: translateY(0) scale(1.1);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(-55px) scale(1);
+    }
+  }
+
+  #ui {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 35;
+    pointer-events: none;
+  }
+
+  .hud-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.13);
+    color: #075985;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .hud-icon {
+    font-size: 18px;
+  }
+
+  .hud-value {
+    font-size: 16px;
+  }
+
+  #timer-display {
+    min-width: 78px;
+    justify-content: center;
+  }
+
+  #timer-display img {
+    width: 20px;
+  }
+
+  #level-timer {
+    font-size: 16px;
+  }
+
+  #timer-display.warning {
+    color: #b91c1c;
+    background: rgba(254, 226, 226, 0.9);
+    animation: timerPulse 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes timerPulse {
+    from {
+      transform: scale(1);
+    }
+
+    to {
+      transform: scale(1.08);
+    }
+  }
+
+  #streak-display {
+    position: absolute;
+    left: 50%;
+    top: 75px;
+    transform: translateX(-50%) scale(0.8);
+    z-index: 36;
+    padding: 7px 15px;
+    border-radius: 50px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: white;
+    font-size: 13px;
+    font-weight: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  #streak-display.active {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  #streak-display.hot {
+    background: linear-gradient(
+      180deg,
+      rgba(249, 115, 22, 0.9),
+      rgba(220, 38, 38, 0.9)
+    );
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+    animation: streakPulse 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes streakPulse {
+    from {
+      transform: translateX(-50%) scale(1);
+    }
+
+    to {
+      transform: translateX(-50%) scale(1.08);
+    }
+  }
+
+  .close-call {
+    position: absolute;
+    z-index: 45;
+    pointer-events: none;
+    color: white;
+    font-size: 18px;
+    font-weight: 1000;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    animation: closeCall 0.8s ease forwards;
+  }
+
+  @keyframes closeCall {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.7);
+    }
+
+    20% {
+      opacity: 1;
+      transform: translateY(0) scale(1.15);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(-45px) scale(1);
+    }
+  }
+
+  #stage-announcement {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    text-align: center;
+    padding: 18px 30px;
+    border-radius: 28px;
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    color: white;
+  }
+
+  #stage-announcement.show {
+    animation: stageAnnouncement 1.4s ease forwards;
+  }
+
+  #stage-announcement .stage-number {
+    display: block;
+    font-size: 12px;
+    font-weight: 1000;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #bae6fd;
+    margin-bottom: 4px;
+  }
+
+  #stage-announcement .stage-title {
+    display: block;
+    font-size: clamp(25px, 5vw, 42px);
+    font-weight: 1000;
+    text-shadow: 0 4px 20px rgba(56, 189, 248, 0.7);
+  }
+
+  #stage-announcement .stage-subtitle {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    color: #e0f2fe;
+  }
+
+  @keyframes stageAnnouncement {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+    }
+
+    15% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    25% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    75% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+  }
+
+  #game-container.stage-1 {
+    background: linear-gradient(
+      180deg,
+      #60c8f5 0%,
+      #bde9fa 30%,
+      #e7f6fc 62%,
+      #f8fafc 100%
+    );
+  }
+
+  #game-container.stage-1 #sky {
+    background: radial-gradient(
+      ellipse at 50% 8%,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.35) 25%,
+      transparent 50%
+    );
+  }
+
+  #game-container.stage-1 .mountain {
+    opacity: 0.72;
+  }
+
+  #game-container.stage-2 {
+    background: linear-gradient(
+      180deg,
+      #76bfc7 0%,
+      #9ed0d0 24%,
+      #c8dfdc 46%,
+      #e3eeeb 68%,
+      #f8fafc 100%
+    );
+  }
+
+  #game-container.stage-2 #sky {
+    background: radial-gradient(
+      ellipse at 50% 15%,
+      rgba(240, 255, 250, 0.8) 0%,
+      rgba(180, 220, 215, 0.35) 28%,
+      transparent 58%
+    );
+  }
+
+  #game-container.stage-2 .mountain {
+    border-bottom-color: rgba(30, 91, 76, 0.58);
+    opacity: 0.95;
+    filter: drop-shadow(0 10px 12px rgba(20, 65, 55, 0.2));
+  }
+
+  #game-container.stage-2 .mountain.m1 {
+    transform: scale(1.25);
+    opacity: 0.72;
+  }
+
+  #game-container.stage-2 .mountain.m2 {
+    transform: scale(1.45);
+    opacity: 0.85;
+  }
+
+  #game-container.stage-2 .mountain.m3 {
+    transform: scale(1.15);
+    opacity: 0.78;
+  }
+
+  #game-container.stage-2 .mountain.m4 {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+
+  #game-container.stage-2 #slope-left-bank,
+  #game-container.stage-2 #slope-right-bank {
+    opacity: 1;
+    background: linear-gradient(
+      90deg,
+      rgba(30, 74, 63, 0.82) 0%,
+      rgba(57, 105, 91, 0.58) 35%,
+      rgba(220, 239, 236, 0.15) 100%
+    );
+  }
+
+  #game-container.stage-2 #slope-right-bank {
+    background: linear-gradient(
+      270deg,
+      rgba(30, 74, 63, 0.82) 0%,
+      rgba(57, 105, 91, 0.58) 35%,
+      rgba(220, 239, 236, 0.15) 100%
+    );
+  }
+
+  #game-container.stage-2 #ski-slope {
+    background: linear-gradient(
+      90deg,
+      #b8d2d0 0%,
+      #e4efed 13%,
+      #ffffff 27%,
+      #ffffff 73%,
+      #e4efed 87%,
+      #b8d2d0 100%
+    );
+
+    box-shadow:
+      inset 0 0 65px rgba(20, 80, 70, 0.18),
+      inset 0 20px 35px rgba(255, 255, 255, 0.8);
+  }
+
+  #game-container.stage-2 #track-grooves {
+    opacity: 0.8;
+  }
+
+  #game-container.stage-2 #track-perspective {
+    opacity: 0.7;
+  }
+
+  #game-container.stage-3 {
+    background: linear-gradient(
+      180deg,
+      #1979a5 0%,
+      #4aa9ca 20%,
+      #a8d8e9 43%,
+      #dceef5 68%,
+      #f8fafc 100%
+    );
+  }
+
+  #game-container.stage-3 #sky {
+    background: radial-gradient(
+      ellipse at 50% 7%,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.42) 20%,
+      rgba(219, 242, 250, 0.22) 42%,
+      transparent 65%
+    );
+  }
+
+  #game-container.stage-3 .mountain {
+    opacity: 0.42;
+    filter: blur(1.2px) saturate(0.4)
+      drop-shadow(0 10px 15px rgba(30, 80, 105, 0.18));
+  }
+
+  #game-container.stage-3 #ski-slope {
+    background: linear-gradient(
+      90deg,
+      #b9dce9 0%,
+      #e0f1f7 14%,
+      #ffffff 35%,
+      #ffffff 65%,
+      #e0f1f7 86%,
+      #b9dce9 100%
+    );
+
+    box-shadow:
+      inset 0 0 100px rgba(30, 100, 140, 0.2),
+      inset 0 25px 40px rgba(255, 255, 255, 0.9);
+  }
+
+  #game-container.stage-3 #slope-left-bank,
+  #game-container.stage-3 #slope-right-bank {
+    opacity: 0.65;
+  }
+
+  #game-container.stage-3 #track-grooves {
+    opacity: 0.95;
+  }
+
+  #game-container.stage-3 #track-perspective {
+    opacity: 0.9;
+  }
+
+  #game-container.stage-4 {
+    background: linear-gradient(
+      180deg,
+      #101b43 0%,
+      #1e3a78 24%,
+      #315f91 44%,
+      #8bb9dc 68%,
+      #eaf4fb 100%
+    );
+  }
+
+  #game-container.stage-4 #sky {
+    background: radial-gradient(
+      circle at 50% 9%,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(220, 235, 250, 0.88) 8%,
+      rgba(145, 190, 225, 0.3) 24%,
+      transparent 48%
+    );
+  }
+
+  #game-container.stage-4 .mountain {
+    opacity: 0.38;
+    filter: drop-shadow(0 14px 18px rgba(2, 6, 23, 0.4));
+  }
+
+  #game-container.stage-4 #ski-slope {
+    background: linear-gradient(
+      90deg,
+      #82b5df 0%,
+      #c9e0f2 15%,
+      #f4f9fd 35%,
+      #ffffff 50%,
+      #f4f9fd 65%,
+      #c9e0f2 85%,
+      #82b5df 100%
+    );
+
+    box-shadow:
+      inset 0 0 100px rgba(30, 64, 140, 0.3),
+      inset 0 25px 40px rgba(255, 255, 255, 0.85);
+  }
+
+  #game-container.stage-4 #slope-left-bank,
+  #game-container.stage-4 #slope-right-bank {
+    opacity: 0.6;
+  }
+
+  #game-container.stage-4 #track-grooves {
+    opacity: 1;
+  }
+
+  #game-container.stage-4 #track-perspective {
+    opacity: 0.95;
+  }
+
+  #game-container.stage-5 {
+    background: linear-gradient(
+      180deg,
+      #020617 0%,
+      #0b1630 18%,
+      #073d5c 38%,
+      #087eae 58%,
+      #9bd6f1 78%,
+      #f8fafc 100%
+    );
+  }
+
+  #game-container.stage-5 #sky {
+    background: radial-gradient(
+      circle at 50% 9%,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(220, 240, 255, 0.92) 7%,
+      rgba(100, 190, 235, 0.35) 20%,
+      transparent 45%
+    );
+  }
+
+  #game-container.stage-5 .mountain {
+    opacity: 0.22;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+  }
+
+  #game-container.stage-5 #ski-slope {
+    background: linear-gradient(
+      90deg,
+      #4d9dd3 0%,
+      #a9d5ed 12%,
+      #e9f6fd 30%,
+      #ffffff 50%,
+      #e9f6fd 70%,
+      #a9d5ed 88%,
+      #4d9dd3 100%
+    );
+
+    box-shadow:
+      inset 0 0 125px rgba(20, 90, 180, 0.4),
+      inset 0 30px 50px rgba(255, 255, 255, 0.95);
+  }
+
+  #game-container.stage-5 #slope-left-bank,
+  #game-container.stage-5 #slope-right-bank {
+    opacity: 0.5;
+  }
+
+  #game-container.stage-5 #track-grooves {
+    opacity: 1;
+  }
+
+  #game-container.stage-5 #track-perspective {
+    opacity: 1;
+  }
+
+  #steer-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 17%;
+    transform: translateX(-50%);
+    z-index: 30;
+    padding: 10px 19px;
+    border-radius: 50px;
+    color: white;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
+  }
+
+  #steer-hint.hidden-hint {
+    opacity: 0;
+    transform: translateX(-50%) translateY(15px);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+    text-align: center;
+    color: white;
+    background:
+      radial-gradient(
+        circle at 50% 35%,
+        rgba(56, 189, 248, 0.25),
+        transparent 32%
+      ),
+      rgba(7, 17, 31, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    animation: screenIn 0.35s ease;
+    overflow-y: auto;
+  }
+
+  .hero-emoji {
+    font-size: clamp(16px, 4vh, 60px);
+    margin-bottom: 0;
+    filter: drop-shadow(0 15px 12px rgba(0, 0, 0, 0.3));
+    animation: heroFloat 1.3s ease-in-out infinite alternate;
+    max-width: 300px;
+    width: 90%;
+  }
+
+  .hero-emoji img {
+    width: 100%;
+  }
+
+  .screen h1 {
+    font-size: clamp(20px, 3vh, 30px);
+    margin: 0;
+    color: white;
+    text-shadow: 0 5px 25px rgba(56, 189, 248, 0.65);
+  }
+
+  .screen p {
+    font-size: clamp(12px, 1.8vh, 15px);
+    line-height: 1.1;
+    color: #dbeafe;
+    margin: 5px 0;
+  }
+
+  .instructions-box {
+    width: min(400px, 90vw);
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(125, 211, 252, 0.25);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  }
+
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    color: #f1f5f9;
+    font-size: clamp(11px, 1.5vh, 13px);
+    text-align: left;
+  }
+
+  #game-wrapper .btn {
+    border: none;
+    padding: 10px 14px;
+    border-radius: 50px;
+    background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+    color: white;
+    font-size: clamp(14px, 2vh, 18px);
+    font-weight: 1000;
+    cursor: pointer;
+    box-shadow:
+      0 5px 0 #0369a1,
+      0 12px 25px rgba(2, 132, 199, 0.35);
+    transition:
+      transform 0.1s ease,
+      box-shadow 0.1s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      text-decoration: none;
+      margin-right: auto;
+  }
+
+  @keyframes screenIn {
+    from {
+      opacity: 0;
+      transform: scale(1.025);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes heroFloat {
+    to {
+      transform: translateY(-9px) rotate(3deg);
+    }
+  }
+
+  .btn:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn:active {
+    transform: translateY(5px);
+    box-shadow:
+      0 2px 0 #0369a1,
+      0 8px 20px rgba(2, 132, 199, 0.25);
+  }
+
+  #game-container.impact {
+    animation: impact 0.4s ease;
+  }
+
+  @keyframes impact {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    20% {
+      transform: translateX(-10px) rotate(-0.5deg);
+    }
+
+    40% {
+      transform: translateX(10px) rotate(0.5deg);
+    }
+
+    60% {
+      transform: translateX(-7px);
+    }
+
+    80% {
+      transform: translateX(5px);
+    }
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 600px) {
+    #game-container {
+      min-height: 100dvh;
+      height: 100dvh;
+    }
+
+    #ski-slope {
+      width: 76vw;
+    }
+
+    #ui {
+      top: 12px;
+      left: 10px;
+      right: 10px;
+      gap: 5px;
+    }
+
+    .hud-item {
+      padding: 8px 11px;
+      gap: 4px;
+    }
+
+    .hud-item span:not(.hud-icon) {
+      font-size: 12px;
+    }
+
+    #timer-display {
+      min-width: 64px;
+    }
+
+    #steer-hint {
+      bottom: 19%;
+    }
+
+    #streak-display {
+      top: 65px;
+    }
+  }
+
+  @media (max-height: 650px) {
+    #hedgehog {
+      bottom: 7%;
+    }
+
+    #steer-hint {
+      bottom: 16%;
+    }
+
+    .instructions-box {
+      margin-bottom: 16px;
+    }
+
+    .rule-item {
+      padding: 5px 0;
+      font-size: 12px;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    #ski-slope {
+      width: min(850px, 70vw);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  #sound-controls {
+    position: absolute;
+    top: 78px;
+    right: 20px;
+    z-index: 9999999;
+    pointer-events: auto;
+  }
+
+  #sound-controls img {
+    width: 20px;
+  }
+
+  #sound-toggle {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    background: #fff;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.15);
+    cursor: pointer;
+    font-size: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.15s ease,
+      background 0.15s ease;
+  }
+
+  #sound-toggle:hover {
+    transform: scale(1.06);
+  }
+
+  #sound-toggle:active {
+    transform: scale(0.94);
+  }
+
+  #sound-panel {
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 245px;
+    padding: 17px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    color: white;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  #sound-panel.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .sound-panel-title {
+    font-size: 15px;
+    font-weight: 1000;
+    margin-bottom: 13px;
+  }
+
+  .sound-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sound-option:last-child {
+    border-bottom: none;
+  }
+
+  .sound-option-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .sound-switch {
+    width: 44px;
+    height: 24px;
+    border: none;
+    border-radius: 20px;
+    background: #475569;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .sound-switch::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    top: 3px;
+    left: 3px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
+  }
+
+  .sound-switch.active {
+    background: #0ea5e9;
+  }
+
+  .sound-switch.active::after {
+    transform: translateX(20px);
+  }
+
+  .sound-volume {
+    width: 100%;
+    margin-top: 5px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  .sound-volume-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+  }
+
+  .sound-volume-value {
+    min-width: 35px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 900;
+    color: #bae6fd;
+  }
+
+  .sound-hint {
+    margin-top: 10px;
+    color: #cbd5e1;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 600px) {
+    #sound-controls {
+      top: 64px;
+      right: 10px;
+    }
+
+    #sound-panel {
+      width: 225px;
+    }
+  }
+
+  .present-hud-icon svg,
+  .present-hud-icon img {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
+  .rule-item img {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: block;
+  }
+
+  .rule-item svg,
+  .rule-item img {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    display: block;
+  }
+
+/* Mountain scenery visibility */
+#game-container .dy-mountain-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#game-container .dy-mountain-scene .dy-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    pointer-events: none;
+}
+
+/* Default scenery before the game starts */
+#game-container .dy-mountain-scene .dy-scene-1 {
+    display: block;
+}
+
+/* Show the matching scene for each level */
+#game-container.stage-1 .dy-mountain-scene .dy-scene,
+#game-container.stage-2 .dy-mountain-scene .dy-scene,
+#game-container.stage-3 .dy-mountain-scene .dy-scene,
+#game-container.stage-4 .dy-mountain-scene .dy-scene,
+#game-container.stage-5 .dy-mountain-scene .dy-scene {
+    display: none;
+}
+
+#game-container.stage-1 .dy-mountain-scene .dy-scene-1,
+#game-container.stage-2 .dy-mountain-scene .dy-scene-2,
+#game-container.stage-3 .dy-mountain-scene .dy-scene-3,
+#game-container.stage-4 .dy-mountain-scene .dy-scene-4,
+#game-container.stage-5 .dy-mountain-scene .dy-scene-5 {
+    display: block;
+}
+
+@media (max-width: 600px) {
+  #ski-slope {
+    width: 72vw;
+  }
+
+  .collectible {
+    width: 36px;
+    height: 36px;
+    font-size: 30px;
+  }
+
+  .collectible img,
+  .collectible-present {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tree-obstacle {
+    width: 90px;
+    height: 120px;
+  }
+
+  .collectible::after {
+    filter: blur(5px);
+  }
+}
+
+@media (max-width: 600px) {
+  .stage-snow {
+    width: 10px !important;
+    height: 7px !important;
+  }
+  .stage-snow.large {
+    width: 16px !important;
+    height: 11px !important;
+  }
+  .stage-snow.small {
+    width: 6px !important;
+    height: 4px !important;
+  }
+}
+
+#game-over-emoji {
+  max-width: 120px;
+  max-height: 120px;
+  margin: 0 auto;
+}
+
+#game-over-emoji img {
+  width: 100%;
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+}
+  .floating-score .apple-bonus-icon {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+}
+
+.floating-score .apple-bonus-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.speed-puff {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    --puff-speed: 1.8s;
+}
+
+.speed-puff span {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 13px;
+    height: 10px;
+    border-radius: 50%;
+    background: #b5c4d5;
+    box-shadow:
+        -5px -3px 0 -2px #c0ccda,
+        5px 2px 0 -2px #adbed1,
+        -2px 5px 0 -3px #c9d4e0;
+    opacity: 0;
+    animation: speed-puff-burst var(--puff-speed) ease-out infinite;
+}
+
+.speed-puff span:last-child {
+    width: 10px;
+    height: 8px;
+    animation-delay: calc(var(--puff-speed) / 2);
+}
+
+@keyframes speed-puff-burst {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.4);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, 35%) scale(1.4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .speed-puff span {
+        animation: none;
+        opacity: 1;
+    }
+}
+
+.end-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+</style>
+<div id="game-wrapper">
+<div id="game-container">
+  
+<div id="sky"></div>
+
+<div class="dy-mountain-scene" aria-hidden="true">
+
+  <!-- STAGE 1: Snowy Start -->
+  <svg class="dy-scene dy-scene-1" viewBox="0 0 1440 900"
+       preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="s1-sky" x2="0" y2="1">
+        <stop stop-color="#77b6ec"/>
+        <stop offset="1" stop-color="#f5fbff"/>
+      </linearGradient>
+      <linearGradient id="s1-mountain" x2="0.8" y2="1">
+        <stop stop-color="#fff"/>
+        <stop offset="1" stop-color="#a8cce9"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#s1-sky)"/>
+    <circle cx="1120" cy="145" r="90" fill="#fff" opacity=".38"/>
+    <path d="M0 440 L150 240 260 365 420 145 600 385 770 210 940 390 1120 175 1320 385 1440 260 V900 H0Z" fill="#c2dcef"/>
+    <path d="M150 240 L205 310 260 365 220 348 195 356 174 320Z M420 145 L510 270 465 246 432 270 402 230 370 268Z M770 210 L860 330 812 302 782 323 745 281Z M1120 175 L1220 300 1170 270 1130 298 1090 260Z" fill="#fff"/>
+    <path d="M0 510 L190 365 330 480 520 300 700 500 910 330 1090 485 1260 345 1440 475 V900 H0Z" fill="url(#s1-mountain)"/>
+    <path d="M0 610 Q180 500 350 595 T700 580 T1050 570 T1440 590 V900 H0Z" fill="#d5e9f7"/>
+    <path d="M0 690 Q200 600 400 690 T800 670 T1200 680 T1440 650 V900 H0Z" fill="#eff8ff"/>
+  </svg>
+
+  <!-- STAGE 2: Pine Forest -->
+  <svg class="dy-scene dy-scene-2" viewBox="0 0 1440 900"
+       preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="s2-sky" x2="0" y2="1">
+        <stop stop-color="#477da8"/>
+        <stop offset="1" stop-color="#d5eaf3"/>
+      </linearGradient>
+      <g id="s2-pine">
+        <path d="M0 0 L-48 75 H-23 L-63 130 H-29 L-78 190 H78 L29 130 H63 L23 75 H48Z" fill="#285d55"/>
+        <path d="M0 0 L-48 75 H-23 L-63 130 H-29 L-78 190 H0Z" fill="#367568"/>
+        <path d="M-45 78 L-23 75 0 94 V104 L-33 101Z M-58 132 L-29 130 0 150 V160 L-45 155Z" fill="#e8f5f5"/>
+      </g>
+    </defs>
+    <rect width="1440" height="900" fill="url(#s2-sky)"/>
+    <path d="M0 450 L180 250 330 420 520 190 720 430 910 210 1100 420 1280 235 1440 410 V900 H0Z" fill="#9dbdcf"/>
+    <path d="M180 250 L235 330 205 312 180 325 150 305Z M520 190 L600 305 555 278 520 296 490 267Z M910 210 L985 320 945 294 910 310 880 278Z M1280 235 L1340 320 1305 300 1280 312 1250 285Z" fill="#edf7fa"/>
+    <path d="M0 540 Q180 410 360 530 T720 515 T1080 525 T1440 500 V900 H0Z" fill="#59877b"/>
+    <g opacity=".9">
+      <use href="#s2-pine" x="45" y="360" transform="translate(45 360) scale(.8) translate(-45 -360)"/>
+      <use href="#s2-pine" x="170" y="390" transform="translate(170 390) scale(1.05) translate(-170 -390)"/>
+      <use href="#s2-pine" x="310" y="420" transform="translate(310 420) scale(.72) translate(-310 -420)"/>
+      <use href="#s2-pine" x="450" y="375" transform="translate(450 375) scale(1.15) translate(-450 -375)"/>
+      <use href="#s2-pine" x="600" y="415" transform="translate(600 415) scale(.82) translate(-600 -415)"/>
+      <use href="#s2-pine" x="770" y="380" transform="translate(770 380) scale(1.1) translate(-770 -380)"/>
+      <use href="#s2-pine" x="930" y="405" transform="translate(930 405) scale(.82) translate(-930 -405)"/>
+      <use href="#s2-pine" x="1080" y="365" transform="translate(1080 365) scale(1.15) translate(-1080 -365)"/>
+      <use href="#s2-pine" x="1250" y="390" transform="translate(1250 390) scale(.9) translate(-1250 -390)"/>
+      <use href="#s2-pine" x="1400" y="360" transform="translate(1400 360) scale(1.05) translate(-1400 -360)"/>
+    </g>
+    <path d="M0 700 Q200 610 420 710 T850 680 T1250 700 T1440 670 V900 H0Z" fill="#edf8fb"/>
+  </svg>
+
+  <!-- STAGE 3: Blizzard Run -->
+  <svg class="dy-scene dy-scene-3" viewBox="0 0 1440 900"
+       preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="s3-sky" x2="0" y2="1">
+        <stop stop-color="#526f91"/>
+        <stop offset="1" stop-color="#dbe8f1"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#s3-sky)"/>
+    <path d="M0 510 L190 260 280 365 480 105 640 355 810 150 970 390 1150 115 1320 350 1440 220 V900 H0Z" fill="#7f9bb5"/>
+    <path d="M190 260 L250 330 220 314 190 326 165 305Z M480 105 L575 265 525 230 490 250 450 210Z M810 150 L900 300 850 267 815 286 780 245Z M1150 115 L1240 270 1190 235 1150 257 1110 220Z" fill="#fff"/>
+    <path d="M0 565 L230 390 390 525 600 300 780 510 990 320 1160 510 1350 350 1440 430 V900 H0Z" fill="#bdcfde"/>
+    <path d="M0 650 Q180 550 350 635 T720 625 T1080 620 T1440 615 V900 H0Z" fill="#e6f0f7"/>
+    <g fill="#fff" opacity=".58">
+      <path d="M0 330 Q120 280 250 330 T500 325 T750 315 T1000 330 T1250 310 T1440 320 V390 Q1300 360 1150 385 T850 380 T550 390 T250 375 T0 390Z"/>
+      <path d="M0 450 Q150 420 300 450 T600 445 T900 455 T1200 440 T1440 450 V490 Q1200 470 1000 485 T600 480 T300 490 T0 480Z" opacity=".55"/>
+    </g>
+    <path d="M0 730 Q220 650 440 730 T880 715 T1320 710 T1440 700 V900 H0Z" fill="#f8fcff"/>
+  </svg>
+
+  <!-- STAGE 4: Moonlit Mountain -->
+  <svg class="dy-scene dy-scene-4" viewBox="0 0 1440 900"
+       preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="s4-sky" x2="0" y2="1">
+        <stop stop-color="#101d48"/>
+        <stop offset=".55" stop-color="#354d80"/>
+        <stop offset="1" stop-color="#9db5d4"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#s4-sky)"/>
+    <circle cx="1080" cy="170" r="75" fill="#f5f4dd"/>
+    <circle cx="1080" cy="170" r="105" fill="#e6eeff" opacity=".12"/>
+    <g fill="#fff" opacity=".8">
+      <circle cx="160" cy="110" r="3"/><circle cx="290" cy="195" r="2"/>
+      <circle cx="420" cy="90" r="3"/><circle cx="690" cy="145" r="2"/>
+      <circle cx="860" cy="80" r="3"/><circle cx="1260" cy="250" r="2"/>
+      <circle cx="1360" cy="95" r="3"/><circle cx="570" cy="245" r="2"/>
+    </g>
+    <path d="M0 520 L180 290 300 410 490 155 660 395 850 220 1010 420 1200 175 1380 390 1440 330 V900 H0Z" fill="#263b65"/>
+    <path d="M180 290 L240 365 205 347 180 362 155 335Z M490 155 L570 285 525 260 490 280 455 240Z M850 220 L920 330 880 308 850 322 820 290Z M1200 175 L1280 300 1235 275 1200 290 1165 255Z" fill="#e8f2ff"/>
+    <path d="M0 590 L220 425 410 555 620 350 800 545 1020 365 1200 550 1380 410 1440 465 V900 H0Z" fill="#526b94"/>
+    <path d="M0 710 Q200 625 400 710 T800 700 T1200 690 T1440 680 V900 H0Z" fill="#d6e6f7"/>
+    <path d="M0 790 Q200 715 430 790 T900 775 T1350 770 T1440 760 V900 H0Z" fill="#f3f8ff"/>
+  </svg>
+
+  <!-- STAGE 5: Frost Rush -->
+  <svg class="dy-scene dy-scene-5" viewBox="0 0 1440 900"
+       preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="s5-sky" x2="0" y2="1">
+        <stop stop-color="#12a5c5"/>
+        <stop offset=".55" stop-color="#91e5f1"/>
+        <stop offset="1" stop-color="#f1ffff"/>
+      </linearGradient>
+      <linearGradient id="s5-ice" x2="1" y2="1">
+        <stop stop-color="#f4ffff"/>
+        <stop offset=".45" stop-color="#8fe5f2"/>
+        <stop offset="1" stop-color="#398fbf"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#s5-sky)"/>
+    <circle cx="290" cy="150" r="95" fill="#fff" opacity=".28"/>
+    <path d="M0 490 L160 265 250 355 410 115 545 335 690 175 830 365 1010 105 1150 320 1310 155 1440 310 V900 H0Z" fill="#5bb7d3"/>
+    <path d="M160 265 L220 330 185 310 160 328 135 300Z M410 115 L485 250 440 220 410 240 380 205Z M690 175 L755 290 715 265 690 280 665 250Z M1010 105 L1090 245 1045 215 1010 235 980 200Z M1310 155 L1370 255 1335 230 1310 245 1280 215Z" fill="#f7ffff"/>
+    <path d="M0 570 L200 400 360 525 560 320 740 510 940 315 1110 510 1300 330 1440 455 V900 H0Z" fill="url(#s5-ice)"/>
+    <path d="M200 400 L260 455 230 440 205 455Z M560 320 L625 415 590 395 560 410Z M940 315 L1000 415 965 390 940 405Z M1300 330 L1360 410 1325 390 1300 400Z" fill="#fff"/>
+    <path d="M0 665 Q180 560 360 665 T720 650 T1080 650 T1440 625 V900 H0Z" fill="#d4f7ff"/>
+    <path d="M0 755 Q220 675 440 755 T880 740 T1320 730 T1440 725 V900 H0Z" fill="#f7ffff"/>
+    <g fill="#fff" opacity=".75">
+      <path d="M210 500 l12 28 28 12 -28 12 -12 28 -12 -28 -28 -12 28 -12Z"/>
+      <path d="M1160 470 l9 21 21 9 -21 9 -9 21 -9 -21 -21 -9 21 -9Z"/>
+      <path d="M760 570 l8 18 18 8 -18 8 -8 18 -8 -18 -18 -8 18 -8Z"/>
+    </g>
+  </svg>
+
+</div>
+
+
+  <div id="ski-slope">
+    <div id="slope-left-bank"></div>
+    <div id="slope-right-bank"></div>
+    <div id="track-grooves"></div>
+    <div id="track-perspective"></div>
+  </div>
+
+  <div id="speed-lines"></div>
+
+  <div id="ui">
+    <div class="hud-item">
+      <span class="hud-icon"><img src="https://www.thetoyshop.com/medias/edited-photo-27-.png?context=bWFzdGVyfHJvb3R8NjI2MTI3fGltYWdlL3BuZ3xhR0UwTDJnMU1DOHhNamc0TXpZek5Ea3hNek14TUM5bFpHbDBaV1F0Y0dodmRHOGdLREkzS1M1d2JtY3w0MGU0NWRkYTIwM2YwNmU0Y2E1MTYyMWRjY2FlZmUxMjI2Njg4MWQ2ZDY1OTRjMWFhMWU5MzE2MTg1ZjQzZjM5" height="20" alt="trophy" /></span>
+      <span>Score</span>
+      <span class="hud-value" id="score">0</span>
+    </div>
+
+    <div class="hud-item">
+      <span class="hud-icon present-hud-icon">
+        <img
+            src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ"
+            alt=""
+            aria-hidden="true"
+        >
+      </span>
+      <span class="hud-value" id="presents">0</span>
+    </div>
+
+    <div class="hud-item" id="timer-display">
+      <span class="hud-icon"><img src="https://thetoyshop.com/medias/edited-photo-19-.png?context=bWFzdGVyfHJvb3R8NDgwNjc2fGltYWdlL3BuZ3xhR1prTDJnMllpOHhNamc0TXpZeE5UVXhORFkxTkM5bFpHbDBaV1F0Y0dodmRHOGdLREU1S1M1d2JtY3wxNGE3MmRmNDIyNjBjZGUyNmI3ZDhiMDA2MmJmOGY4NjlmMDhiOTZiN2QwN2U2Njg1M2EzMmI4NjgyY2I3ZTgz" alt="stop watch"></span>
+      <span class="hud-value" id="level-timer">45</span>
+    </div>
+
+    <div class="hud-item">
+      <span class="hud-icon speed-puff" aria-hidden="true">
+        <span></span>
+        <span></span>
+      </span>
+      <span class="hud-value" id="speed-indicator">1</span>
+    </div>
+  </div>
+
+  <div id="streak-display">
+    🔥
+    <span id="streak-value">0</span>
+    x STREAK
+  </div>
+
+  <div id="stage-announcement">
+    <span class="stage-number" id="stage-number">STAGE 1</span>
+    <span class="stage-title" id="stage-title">Snowy Start</span>
+    <span class="stage-subtitle" id="stage-subtitle">Let's go!</span>
+  </div>
+
+  <div id="hedgehog">
+    <div id="shield"></div>
+
+    <img
+      id="hedgehog-img"
+      src="https://www.thetoyshop.com//medias/edited-photo-12-.png?context=bWFzdGVyfHJvb3R8MzUxODY4fGltYWdlL3BuZ3xhR0ZrTDJnM05TOHhNamczTlRNMU1qQXhORGczT0M5bFpHbDBaV1F0Y0dodmRHOGdLREV5S1M1d2JtY3w0ZmJlMzhlZDE0YzAzMTYzY2NlZTIyNWM4MWVlMjYzODRmYWFkYjY4ZDU2ZDUzNjUzNmFhNTdkNzgxYTkxMTFk"
+      alt="Sledgedgehog"
+      onerror="
+        this.onerror = null;
+        this.src =
+          'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%%22 y=%2250%%22 font-size=%2280%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 transform=%22rotate(-10 50 50)%22>🦔</text></svg>';
+      "
+    />
+  </div>
+
+  <div id="steer-hint">👆 Drag to steer your sledge</div>
+
+  <div id="start-screen" class="screen">
+    <div class="hero-emoji">
+      <img src="https://www.thetoyshop.com/medias/Sledgehog-logo-with-character-1.png?context=bWFzdGVyfHJvb3R8NjkxMzN8aW1hZ2UvcG5nfGFETmlMMmhrTWk4eE1qZzVPVEF3TkRJeE9UUXlNaTlUYkdWa1oyVm9iMmNnYkc5bmJ5QjNhWFJvSUdOb1lYSmhZM1JsY2lBeExuQnVad3w4YjAwNWVkNGRhMDA3MjkwYjA1OTE4NTEwMjUyNTQ3ZWQyOTg2Y2EyMmEyOGFjMmU2YmI3ZjQ5YjBiNmE5OThi" alt="Sledgedgehog Slalom" />
+    </div>
+
+    <p>Race down the mountain, grab presents and dodge the trees!</p>
+
+    <div class="instructions-box">
+      <div class="rule-item">
+        👆
+        <span>
+          <b>Drag your finger</b>
+          to steer,
+        </span>
+
+        🖱️
+        <span>Move your mouse to steer</span>
+      </div>
+
+      <div class="rule-item">
+        <img
+          src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ"
+          alt=""
+          aria-hidden="true"
+        >
+
+        <span>Collect presents for points</span>
+      </div>
+
+      <div class="rule-item">
+        <img
+          src="https://thetoyshop.com/medias/gold-star.png?context=bWFzdGVyfHJvb3R8MzY5MXxpbWFnZS9wbmd8YUdOa0wyaGtPUzh4TWpnNU9UQXdORFE0TVRVMk5pOW5iMnhrSUhOMFlYSXVjRzVufDU2NjQxODAyYzJhNWNlNWE0ZDc5NzYzZDVjOTMzMDkwYmU5ZDE0NGQ4OTNhYTViZmQ1YTc1NGU0ZjNjYjIwMWI"
+          alt="Rare star shield bonus"
+        />
+
+        <span>Rare stars give you a shield and temporarily reduce trees</span>
+      </div>
+
+      <div class="rule-item">
+        <img
+          src="https://www.thetoyshop.com/medias/Tree-Light.png?context=bWFzdGVyfHJvb3R8MTI1NTJ8aW1hZ2UvcG5nfGFEbGpMMmhsTXk4eE1qZ3hOelF6T1RZNE5qWTROaTlVY21WbElFeHBaMmgwTG5CdVp3fDNkMzllYzMwZjZmNWY5OGY2NzE0ZmUxOTUwOGU5NmMzODAxOWE1ZTY1YzlmYTNlY2ZlZDM1OGY4OTlmZjgzMTA"
+          alt="Dodge the trees!"
+        />
+
+        <span>Dodge the trees!</span>
+      </div>
+
+      <div class="rule-item">
+        <img src="https://thetoyshop.com/medias/apple.png?context=bWFzdGVyfHJvb3R8MjIwMnxpbWFnZS9wbmd8YURCakwyaGtPUzh4TWpnNU9UQXdORFF4TmpBek1DOWhjSEJzWlM1d2JtY3xhNDMzYzRlYjhkMzY5MDE1MjIwNDZlNzYyNzNkYmFiOTRmMDJlN2MyZDU2ZjEwZjIxMjhhY2IwYjQ0YmQzZGRh" />
+        <span>Apples bring more presents!</span>
+      </div>
+
+      <div class="rule-item">
+        <img src="https://thetoyshop.com/medias/acorn.png?context=bWFzdGVyfHJvb3R8MjY4MXxpbWFnZS9wbmd8YURCa0wyaGtOaTh4TWpnNU9UQXdORE0xTURRNU5DOWhZMjl5Ymk1d2JtY3wyMjhhODVhMTVjM2YzYzg1MDlmNGE3ZmIyM2ZlZDk3MTIyNTlkNGYxMzdlMmVhYWNmNTA2NWY1NjdjNDVmN2Yy" />
+        <span>Acorns slow you down!</span>
+      </div>
+    </div>
+
+    <button class="btn" onclick="startGame()"><img src="https://www.thetoyshop.com/medias/edited-photo-25-.png?context=bWFzdGVyfHJvb3R8NDc2NDQ1fGltYWdlL3BuZ3xhR0l6TDJnMU5pOHhNamc0TXpZek5EYzRNakl6T0M5bFpHbDBaV1F0Y0dodmRHOGdLREkxS1M1d2JtY3wxYzZlNjgzMzVjNTVlZDdjMjEyZjE4Yjc3MzI0OTA5NTIxOTUyMTEyNGMwYzA2YzI1ZTg5YWU1NDNjNTQzMzBh" alt="start sledging" height="15" /> Start Sledging</button>
+  </div>
+
+  <div id="game-over-screen" class="screen hidden">
+    <div class="hero-emoji" id="game-over-emoji"><img src='https://thetoyshop.com/medias/Sledgehog-bump.png?context=bWFzdGVyfHJvb3R8MTU1NDl8aW1hZ2UvcG5nfGFHTmlMMmhrWXk4eE1qZzVPVEF3TkRVME56RXdNaTlUYkdWa1oyVm9iMmNnWW5WdGNDNXdibWN8NWZmNDE5OGFjYTIxNmExNDgxYjUzYWE5NDdlMzNiOWFhNGMzZDFhYTQ0MWFjZmNiZDQxZmNlNzRiYmE1NTc0Mg' alt='sledghog hurt' /></div>
+
+    <h1 id="game-over-title">Whoa!</h1>
+
+    <p id="game-over-message">That tree came out of nowhere!</p>
+
+    <p>
+      Presents Collected:
+      <b id="final-presents">0</b>
+    </p>
+
+    <div id="leaderboard-form">
+      <input
+        id="leaderboard-name"
+        type="text"
+        maxlength="20"
+        placeholder="Enter display name"
+        autocomplete="off"
+      >
+
+      <button
+        class="btn"
+        id="leaderboard-submit"
+        type="button"
+      >
+        <img
+          src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ"
+          alt=""
+          class="present-inline"
+          aria-hidden="true"
+        >
+        Add My Score
+      </button>
+
+      <div id="leaderboard-message"></div>
+    </div>
+
+    <div id="leaderboard">
+      <h2><img src="https://www.thetoyshop.com/medias/edited-photo-27-.png?context=bWFzdGVyfHJvb3R8NjI2MTI3fGltYWdlL3BuZ3xhR0UwTDJnMU1DOHhNamc0TXpZek5Ea3hNek14TUM5bFpHbDBaV1F0Y0dodmRHOGdLREkzS1M1d2JtY3w0MGU0NWRkYTIwM2YwNmU0Y2E1MTYyMWRjY2FlZmUxMjI2Njg4MWQ2ZDY1OTRjMWFhMWU5MzE2MTg1ZjQzZjM5" height="20" alt="trophy" /> Sledghog Leaderboard</h2>
+
+      <div id="leaderboard-loading">
+        Loading leaderboard...
+      </div>
+
+      <div id="leaderboard-list"></div>
+    </div>
+
+    <div class="end-buttons">
+    <button class="btn" onclick="startGame()">
+      <img src="https://www.thetoyshop.com/medias/edited-photo-24-.png?context=bWFzdGVyfHJvb3R8NDM5MjYwfGltYWdlL3BuZ3xhRGxoTDJnMk1TOHhNamc0TXpZek5EUXlNVGM1TUM5bFpHbDBaV1F0Y0dodmRHOGdLREkwS1M1d2JtY3w0Zjg1NGFhMWE3YzZjNWIwOTBhMzc3OWM4Yjc0NWY5NGRiYThjNzMwMmEzNzBkODY3MDU0NjAyYWNjZDc4ZTIw" alt="Try again" width="20" height="20" /> Sledge Again
+    </button>
+     <a href="https://www.thetoyshop.com/christmas-shop#game" class="btn">
+      Play More Games
+     </a>
+     <a href="https://www.thetoyshop.com/store-events" class="btn">Find in-store fun</a>
+     </div>
+  </div>
+</div>
+
+<div id="sound-controls">
+  <button
+    id="sound-toggle"
+    type="button"
+    aria-label="Sound settings"
+    title="Sound settings"
+  >
+    <img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" />
+  </button>
+
+  <div id="sound-panel">
+    <div class="sound-panel-title"><img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" /> Sound Settings</div>
+
+    <div class="sound-option">
+      <div class="sound-option-label"><img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" /> Sound effects</div>
+
+      <button
+        id="effects-switch"
+        class="sound-switch active"
+        type="button"
+        aria-label="Toggle sound effects"
+      ></button>
+    </div>
+
+    <div class="sound-option">
+      <div class="sound-option-label"><img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" /> Music</div>
+
+      <button
+        id="music-switch"
+        class="sound-switch active"
+        type="button"
+        aria-label="Toggle music"
+      ></button>
+    </div>
+
+    <div class="sound-option">
+      <div style="width: 100%">
+        <div class="sound-option-label"><img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" /> Effects volume</div>
+
+        <div class="sound-volume-row">
+          <input
+            id="effects-volume"
+            class="sound-volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.7"
+          />
+
+          <span id="effects-volume-value" class="sound-volume-value">
+            70%
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sound-option">
+      <div style="width: 100%">
+        <div class="sound-option-label"><img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" /> Music volume</div>
+
+        <div class="sound-volume-row">
+          <input
+            id="music-volume"
+            class="sound-volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.3"
+          />
+
+          <span id="music-volume-value" class="sound-volume-value"> 30% </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sound-hint">Your sound settings are saved automatically.</div>
+  </div>
+</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    query,
+    orderBy,
+    limit,
+    getDocs,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB5VDZhkTziPMm0G2ZSlF_1wDW3EL5wrRw",
+    authDomain: "sledghog-scrores.firebaseapp.com",
+    projectId: "sledghog-scrores",
+    storageBucket: "sledghog-scrores.firebasestorage.app",
+    messagingSenderId: "362117031227",
+    appId: "1:362117031227:web:7f1670236ab8728284831e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.sledghogLeaderboard = {
+    submit: async function(name, presents) {
+      await addDoc(collection(db, "sledghog-leaderboard"), {
+        name: name,
+        presents: presents,
+        createdAt: serverTimestamp()
+      });
+    },
+
+    getTopPresents: async function() {
+      const presentsQuery = query(
+        collection(db, "sledghog-leaderboard"),
+        orderBy("presents", "desc"),
+        limit(5)
+      );
+
+      const snapshot = await getDocs(presentsQuery);
+
+      return snapshot.docs.map(function(doc) {
+        return doc.data();
+      });
+    }
+  };
+</script>
+<script>
+  const gameContainer = document.getElementById("game-container");
+  const hedgehog = document.getElementById("hedgehog");
+  const trackGrooves = document.getElementById("track-grooves");
+  const scoreDisplay = document.getElementById("score");
+  const presentsDisplay = document.getElementById("presents");
+  const speedIndicator = document.getElementById("speed-indicator");
+  const levelTimer = document.getElementById("level-timer");
+  const timerDisplay = document.getElementById("timer-display");
+  const startScreen = document.getElementById("start-screen");
+  const gameOverScreen = document.getElementById("game-over-screen");
+  const finalPresentsDisplay = document.getElementById("final-presents");
+  const leaderboardName = document.getElementById("leaderboard-name");
+  const leaderboardSubmit = document.getElementById("leaderboard-submit");
+  const leaderboardMessage = document.getElementById("leaderboard-message");
+  const leaderboardList = document.getElementById("leaderboard-list");
+  const leaderboardLoading = document.getElementById("leaderboard-loading");
+  const gameOverTitle = document.getElementById("game-over-title");
+  const gameOverMessage = document.getElementById("game-over-message");
+  const gameOverEmoji = document.getElementById("game-over-emoji");
+  const steerHint = document.getElementById("steer-hint");
+  const speedLines = document.getElementById("speed-lines");
+  const POINTS_PER_BONUS_PRESENT = 500;
+  let bonusPresentMilestones = 0;
+
+  let isPlaying = false;
+  let score = 0;
+  let presentsCount = 0;
+  let entities = [];
+  let gameLoop = null;
+  let spawnLoop = null;
+
+  const STAGE_DURATION = 45;
+  const BONUS_SPAWNS = 8;
+  const MAX_GAME_SPEED = 7.8;
+  const ACORN_SLOW_MULTIPLIER = 0.78;
+  const TREE_REDUCTION_MULTIPLIER = 0.55;
+  const SHIELD_DURATION = 320;
+  const STAR_CHANCE = 0.07;
+
+  let stageTimeRemaining = STAGE_DURATION;
+  let stageStartTime = 0;
+
+  const soundFiles = {
+    start:
+      "https://www.thetoyshop.com/medias/freesound-community-start-computeraif-14572.mp3?context=bWFzdGVyfHJvb3R8MTA4NDgwfHZpZGVvL21wZWd8YURsaEwyZzJNaTh4TWpnMU1qSXpORFkwT1RZek1DOW1jbVZsYzI5MWJtUmZZMjl0YlhWdWFYUjVMWE4wWVhKMExXTnZiWEIxZEdWeVlXbG1MVEUwTlRjeUxtMXdNd3wxYmRkZGYxNzI5ZmQwYjllMTUxYzA4NzhlNTdhMmNiOTQ2MDEyNjEzMjYzZjUzNjIwODRhNjYxYTBlNzI2ZTk1",
+
+    collect:
+      "https://www.thetoyshop.com/medias/universfield-game-bonus-03-487857.mp3?context=bWFzdGVyfHJvb3R8Mzg0NTJ8dmlkZW8vbXBlZ3xhREkxTDJnM015OHhNamcxTWpJek5ERTVNRGczT0M5MWJtbDJaWEp6Wm1sbGJHUXRaMkZ0WlMxaWIyNTFjeTB3TXkwME9EYzROVGN1YlhBenxmOWFlNjRlZmM4ZDgxZmZiZjNmYmJiMTI1MTkxZGRlYWM5ODVlYjAyM2M3NzEwMzcyMTdkYTM0YTBkNDNjZTJl",
+
+    shield:
+      "https://www.thetoyshop.com/medias/vadim-makes-sound-futuristic-ai-assistant-activation-566031.mp3?context=bWFzdGVyfHJvb3R8OTY3Njh8dmlkZW8vbXBlZ3xhR1UxTDJnd09TOHhNamcxTWpJek5URTBNVEUxTUM5MllXUnBiVjl0WVd0bGMxOXpiM1Z1WkMxbWRYUjFjbWx6ZEdsakxXRnBMV0Z6YzJsemRHRnVkQzFoWTNScGRtRjBhVzl1TFRVMk5qQXpNUzV0Y0RNfDEzODEzZGYwOWJkMzhlMTU3ZDNlOGNjYjYwNjMyYzQ0NTNlNzdiMDJjZmZmNDE3NWQ0NGZhYjc2ZjczNWRiNTM",
+
+    treeHit:
+      "https://www.thetoyshop.com/medias/universfield-punch-impact-hit-567196.mp3?context=bWFzdGVyfHJvb3R8NTA5OTF8dmlkZW8vbXBlZ3xhRFU1TDJnMk5pOHhNamcxTWpJek5EVXhPRFUxT0M5MWJtbDJaWEp6Wm1sbGJHUXRjSFZ1WTJndGFXMXdZV04wTFdocGRDMDFOamN4T1RZdWJYQXp8YWM0NDA0Y2ViMWY2NDY1YTlmODJmY2JiNjQxY2Y1YjI1NmU1MjA0YWI5ZWFmMWY2MDAwOWRhNDE5YzhjOTkxMw",
+
+    stageUp:
+      "https://www.thetoyshop.com/medias/floraphonic-cute-level-up-3-189853.mp3?context=bWFzdGVyfHJvb3R8NjUyODB8dmlkZW8vbXBlZ3xhRGc0TDJnMVppOHhNamcxTWpJek5EY3hOVEUyTmk5bWJHOXlZWEJvYjI1cFl5MWpkWFJsTFd4bGRtVnNMWFZ3TFRNdE1UZzVPRFV6TG0xd013fGQ5MzQwYmU4MjIxODMxNDcwNmRkZTdhYzM3OTA1MzBmNDViZWJlYzNmYWQ3ZTA1Mjc1MjQ3MDdkYWQ5OTFkNWI",
+
+    gameOver:
+      "https://www.thetoyshop.com/medias/freesound-community-negative-beeps-6008.mp3?context=bWFzdGVyfHJvb3R8MjU5MjB8dmlkZW8vbXBlZ3xhR00zTDJnMVpTOHhNamcxTWpJek5EYzRNRGN3TWk5bWNtVmxjMjkxYm1SZlkyOXRiWFZ1YVhSNUxXNWxaMkYwYVhabFgySmxaWEJ6TFRZd01EZ3ViWEF6fDQ1NWQwYTI0NDY1ZDQwMDE1Y2U0ODBhMzYzYzRjODMwNmU2N2E5ZGFmN2VmYmQyNmNiYjBmYjNmY2M3ZjA4MWE",
+
+    music:
+      "https://www.thetoyshop.com/medias/freegroove-christmas-snowball-fight-loop-125954.mp3?context=bWFzdGVyfHJvb3R8MTc4NDY4NXx2aWRlby9tcGVnfGFHRTBMMmd3WkM4eE1qZzFNakl6TlRBeE1EQTNPQzltY21WbFozSnZiM1psTFdOb2NtbHpkRzFoY3kxemJtOTNZbUZzYkMxbWFXZG9kQzFzYjI5d0xURXlOVGsxTkM1dGNETXwzZDk3MjIxODZjYmI4NmUzODkyMTU1Y2NhZmFiMjZjYjI5N2UxM2VjNjE2MTFhODA0ZGU1NjRjOWE1NDFkZWE3",
+  };
+
+  const soundSettings = {
+    effectsEnabled: localStorage.getItem("hedgehog-sledge-effects") !== "false",
+
+    musicEnabled: localStorage.getItem("hedgehog-sledge-music") !== "false",
+
+    effectsVolume:
+      parseFloat(localStorage.getItem("hedgehog-sledge-effects-volume")) || 0.7,
+
+    musicVolume:
+      parseFloat(localStorage.getItem("hedgehog-sledge-music-volume")) || 0.3,
+  };
+
+  const backgroundMusic = new Audio(soundFiles.music);
+
+  backgroundMusic.loop = true;
+
+  backgroundMusic.volume = soundSettings.musicVolume;
+
+  function playSound(name) {
+    if (!soundSettings.effectsEnabled) {
+      return;
+    }
+
+    if (!soundFiles[name]) {
+      return;
+    }
+
+    const sound = new Audio(soundFiles[name]);
+
+    sound.volume = soundSettings.effectsVolume;
+
+    sound.play().catch(function () {});
+
+    sound.addEventListener("ended", function () {
+      sound.remove();
+    });
+  }
+
+  function startBackgroundAudio() {
+    if (soundSettings.musicEnabled) {
+      backgroundMusic.volume = soundSettings.musicVolume;
+
+      backgroundMusic.play().catch(function () {});
+    }
+  }
+
+  function stopBackgroundAudio() {
+    backgroundMusic.pause();
+
+    backgroundMusic.currentTime = 0;
+  }
+
+  function updateBackgroundAudio() {
+    if (!soundSettings.musicEnabled) {
+      backgroundMusic.pause();
+
+      return;
+    }
+
+    backgroundMusic.volume = soundSettings.musicVolume;
+
+    if (isPlaying) {
+      backgroundMusic.play().catch(function () {});
+    }
+  }
+
+  const soundToggle = document.getElementById("sound-toggle");
+
+  const soundPanel = document.getElementById("sound-panel");
+
+  const effectsSwitch = document.getElementById("effects-switch");
+
+  const musicSwitch = document.getElementById("music-switch");
+
+  const effectsVolume = document.getElementById("effects-volume");
+
+  const musicVolume = document.getElementById("music-volume");
+
+  const effectsVolumeValue = document.getElementById("effects-volume-value");
+
+  const musicVolumeValue = document.getElementById("music-volume-value");
+
+  function updateSoundUI() {
+    soundToggle.innerHTML =
+      soundSettings.effectsEnabled || soundSettings.musicEnabled ? '<img src="https://www.thetoyshop.com/medias/edited-photo-28-.png?context=bWFzdGVyfHJvb3R8MTUwNzk0fGltYWdlL3BuZ3xhRGswTDJnd05DOHhNamc0TXpZek5UTXdOalV5Tmk5bFpHbDBaV1F0Y0dodmRHOGdLREk0S1M1d2JtY3w5MDE4YTk1ODExZTg0MjBiN2FiZmVkNmRjOGU4YWNkZTU3OTAwMzJhYjRhYWY5Yjk2Y2UwODI0YWRiZTBjZTIy" />' : '<img src="https://www.thetoyshop.com/medias/edited-photo-29-.png?context=bWFzdGVyfHJvb3R8MTI3MDQwfGltYWdlL3BuZ3xhRFUxTDJnd05TOHhNamc0TXpZek5UTTNNakEyTWk5bFpHbDBaV1F0Y0dodmRHOGdLREk1S1M1d2JtY3w5NjcwMzQyYzEwMjI1NjAyZjZhY2VhNGM0ZDY2ZTQ5OTA5YzEyZTI4OTYxZGY0MmIwNzY0OTg3ZWYwNGMyY2Ix" />';
+
+    effectsSwitch.classList.toggle("active", soundSettings.effectsEnabled);
+
+    musicSwitch.classList.toggle("active", soundSettings.musicEnabled);
+
+    effectsVolume.value = soundSettings.effectsVolume;
+
+    musicVolume.value = soundSettings.musicVolume;
+
+    effectsVolumeValue.textContent =
+      Math.round(soundSettings.effectsVolume * 100) + "%";
+
+    musicVolumeValue.textContent =
+      Math.round(soundSettings.musicVolume * 100) + "%";
+  }
+
+  soundToggle.addEventListener("click", function (e) {
+    e.stopPropagation();
+
+    soundPanel.classList.toggle("open");
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!soundPanel.contains(e.target) && e.target !== soundToggle) {
+      soundPanel.classList.remove("open");
+    }
+  });
+
+  effectsSwitch.addEventListener("click", function (e) {
+    e.stopPropagation();
+
+    soundSettings.effectsEnabled = !soundSettings.effectsEnabled;
+
+    localStorage.setItem(
+      "hedgehog-sledge-effects",
+      soundSettings.effectsEnabled,
+    );
+
+    updateSoundUI();
+  });
+
+  musicSwitch.addEventListener("click", function (e) {
+    e.stopPropagation();
+
+    soundSettings.musicEnabled = !soundSettings.musicEnabled;
+
+    localStorage.setItem("hedgehog-sledge-music", soundSettings.musicEnabled);
+
+    updateSoundUI();
+
+    if (soundSettings.musicEnabled) {
+      updateBackgroundAudio();
+    } else {
+      backgroundMusic.pause();
+    }
+  });
+
+  effectsVolume.addEventListener("input", function () {
+    soundSettings.effectsVolume = parseFloat(effectsVolume.value);
+
+    localStorage.setItem(
+      "hedgehog-sledge-effects-volume",
+      soundSettings.effectsVolume,
+    );
+
+    updateSoundUI();
+  });
+
+  musicVolume.addEventListener("input", function () {
+    soundSettings.musicVolume = parseFloat(musicVolume.value);
+
+    localStorage.setItem(
+      "hedgehog-sledge-music-volume",
+      soundSettings.musicVolume,
+    );
+
+    updateBackgroundAudio();
+
+    updateSoundUI();
+  });
+
+  updateSoundUI();
+
+  let streak = 0;
+  let bestStreak = 0;
+  let currentStage = 1;
+  let lastStage = 1;
+
+  let playerX = 0;
+  let targetX = 0;
+  let pointerActive = false;
+  let hasMoved = false;
+
+  const baseGameSpeed = 3.8;
+
+  let gameSpeed = baseGameSpeed;
+
+  let presentBoostSpawns = 0;
+  let slowBoostSpawns = 0;
+  let treeReductionSpawns = 0;
+
+  let hasShield = false;
+
+  let shieldTimer = 0;
+
+  function getWidth() {
+    return gameContainer.clientWidth;
+  }
+
+  function getHeight() {
+    return gameContainer.clientHeight;
+  }
+
+  function getTrackBounds() {
+    const width = getWidth();
+
+    const trackWidth = Math.min(850, width * 0.88);
+
+    const trackLeft = (width - trackWidth) / 2;
+
+    return {
+      left: trackLeft + trackWidth * 0.13,
+
+      right: trackLeft + trackWidth * 0.87,
+    };
+  }
+
+  function steerToPointer(e) {
+    if (!isPlaying) {
+      return;
+    }
+
+    const rect = gameContainer.getBoundingClientRect();
+
+    const pointerX = e.clientX - rect.left;
+
+    const bounds = getTrackBounds();
+
+    targetX = pointerX - 40;
+
+    targetX = Math.max(bounds.left, Math.min(bounds.right, targetX));
+
+    if (!hasMoved) {
+      hasMoved = true;
+
+      steerHint.classList.add("hidden-hint");
+    }
+  }
+
+  gameContainer.addEventListener("pointerdown", function (e) {
+    if (!isPlaying) {
+      return;
+    }
+
+    pointerActive = true;
+
+    try {
+      gameContainer.setPointerCapture(e.pointerId);
+    } catch (err) {}
+
+    steerToPointer(e);
+  });
+
+  gameContainer.addEventListener("pointermove", function (e) {
+    if (!isPlaying) {
+      return;
+    }
+
+    if (e.pointerType === "mouse") {
+      steerToPointer(e);
+
+      return;
+    }
+
+    if (pointerActive) {
+      steerToPointer(e);
+    }
+  });
+
+  gameContainer.addEventListener("pointerup", function (e) {
+    pointerActive = false;
+
+    try {
+      gameContainer.releasePointerCapture(e.pointerId);
+    } catch (err) {}
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (!isPlaying) {
+      return;
+    }
+
+    const bounds = getTrackBounds();
+
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      e.preventDefault();
+
+      targetX -= 40;
+    }
+
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      e.preventDefault();
+
+      targetX += 40;
+    }
+
+    targetX = Math.max(bounds.left, Math.min(bounds.right, targetX));
+  });
+
+  function updatePlayer() {
+    const bounds = getTrackBounds();
+
+    targetX = Math.max(bounds.left, Math.min(bounds.right, targetX));
+
+    const difference = targetX - playerX;
+
+    playerX += difference * 0.17;
+
+    hedgehog.style.left = playerX + "px";
+
+    const lean = Math.max(-17, Math.min(17, difference * 0.45));
+
+    hedgehog.style.transform = "rotate(" + lean + "deg)";
+  }
+
+  const stages = [
+    {
+      title: "Snowy Start",
+      subtitle: "Find your feet!",
+      className: "stage-1",
+      snow: 24,
+      speed: 1,
+    },
+
+    {
+      title: "Pine Forest",
+      subtitle: "The trees are getting thicker!",
+      className: "stage-2",
+      snow: 32,
+      speed: 1.15,
+    },
+
+    {
+      title: "Blizzard Run",
+      subtitle: "Hold on tight!",
+      className: "stage-3",
+      snow: 50,
+      speed: 1.32,
+    },
+
+    {
+      title: "Moonlit Mountain",
+      subtitle: "Can you make it through?",
+      className: "stage-4",
+      snow: 65,
+      speed: 1.50,
+    },
+
+    {
+      title: "Frost Rush",
+      subtitle: "MAXIMUM SLEDGE!",
+      className: "stage-5",
+      snow: 90,
+      speed: 1.72,
+    },
+  ];
+
+  function updateStage() {
+    const elapsed = (Date.now() - stageStartTime) / 1000;
+
+    stageTimeRemaining = Math.max(0, STAGE_DURATION - Math.floor(elapsed));
+
+    levelTimer.textContent = stageTimeRemaining;
+
+    timerDisplay.classList.toggle("warning", stageTimeRemaining <= 10);
+
+    if (elapsed < STAGE_DURATION) {
+      return;
+    }
+
+    if (currentStage >= stages.length) {
+      finishGame();
+
+      return;
+    }
+
+    currentStage++;
+
+    clearInterval(spawnLoop);
+
+    spawnLoop = setInterval(
+      spawnEntity,
+      Math.max(180, 400 - (currentStage - 1) * 50)
+    );
+
+    stageStartTime = Date.now();
+
+    stageTimeRemaining = STAGE_DURATION;
+
+    levelTimer.textContent = STAGE_DURATION;
+
+    timerDisplay.classList.remove("warning");
+
+    const stageData = stages[currentStage - 1];
+
+    gameContainer.classList.remove(
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "stage-4",
+      "stage-5",
+    );
+
+    gameContainer.classList.add(stageData.className);
+
+    playSound("stageUp");
+
+    showStageAnnouncement(currentStage, stageData.title, stageData.subtitle);
+
+    createStageSnow(stageData.snow);
+  }
+
+  function showStageAnnouncement(number, title, subtitle) {
+    const announcement = document.getElementById("stage-announcement");
+
+    document.getElementById("stage-number").textContent = "STAGE " + number;
+
+    document.getElementById("stage-title").textContent = title;
+
+    document.getElementById("stage-subtitle").textContent = subtitle;
+
+    announcement.classList.remove("show");
+
+    void announcement.offsetWidth;
+
+    announcement.classList.add("show");
+  }
+
+  function createStageSnow(amount) {
+    document.querySelectorAll(".stage-snow").forEach(function (el) {
+      el.remove();
+    });
+
+    for (let i = 0; i < amount; i++) {
+      const snow = document.createElement("div");
+
+      snow.className = "stage-snow";
+
+      const random = Math.random();
+
+      if (random < 0.18) {
+        snow.classList.add("large");
+      } else if (random > 0.82) {
+        snow.classList.add("small");
+      }
+
+      if (Math.random() < 0.45) {
+        snow.classList.add("wobble");
+      }
+
+      snow.style.left = Math.random() * 100 + "%";
+
+      snow.style.animationDuration = Math.random() * 2.5 + 2 + "s";
+
+      snow.style.animationDelay = -(Math.random() * 5) + "s";
+
+      gameContainer.appendChild(snow);
+    }
+  }
+
+  function validateLeaderboardName(name) {
+  name = name.trim();
+
+  if (!name) {
+    return "Please enter display name.";
+  }
+
+  if (name.length < 2) {
+    return "Name must be at least 2 characters.";
+  }
+
+  if (name.length > 20) {
+    return "Name must be 20 characters or fewer.";
+  }
+
+  return "";
+}
+
+async function loadSledghogLeaderboard() {
+  leaderboardLoading.textContent = "Loading leaderboard...";
+  leaderboardLoading.classList.remove("hidden");
+  leaderboardList.innerHTML = "";
+
+  try {
+    const scores = await window.sledghogLeaderboard.getTopPresents();
+
+    leaderboardLoading.classList.add("hidden");
+
+    if (!scores.length) {
+      leaderboardList.innerHTML =
+  '<div class="leaderboard-row"><span></span><span class="leaderboard-name">Be the first!</span><span><img src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ" alt="" class="present-inline" aria-hidden="true"></span></div>';
+
+      return;
+    }
+
+    scores.forEach(function(entry, index) {
+      const row = document.createElement("div");
+
+      row.className = "leaderboard-row";
+
+      row.innerHTML =
+        '<span class="leaderboard-position">' +
+        (index + 1) +
+        '</span>' +
+        '<span class="leaderboard-name"></span>' +
+        '<span class="leaderboard-score">' +
+Number(entry.presents || 0) +
+' <img src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ" alt="" class="present-inline" aria-hidden="true"></span>';
+
+      row.querySelector(".leaderboard-name").textContent =
+        entry.name || "Anonymous";
+
+      leaderboardList.appendChild(row);
+    });
+  } catch (error) {
+    leaderboardLoading.textContent = "Leaderboard unavailable.";
+    console.error(error);
+  }
+}
+
+async function submitSledghogScore() {
+  const name = leaderboardName.value.trim();
+  const validationMessage = validateLeaderboardName(name);
+
+  if (validationMessage) {
+    leaderboardMessage.textContent = validationMessage;
+    return;
+  }
+
+  const presents = presentsCount;
+
+  leaderboardSubmit.disabled = true;
+  leaderboardSubmit.textContent = "Saving...";
+  leaderboardMessage.textContent = "";
+
+  try {
+    await window.sledghogLeaderboard.submit(name, presents);
+
+    leaderboardName.disabled = true;
+    leaderboardSubmit.classList.add("hidden");
+
+    leaderboardMessage.innerHTML = 'Score saved! <img src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ" alt="" class="present-inline" aria-hidden="true">';
+
+    await loadSledghogLeaderboard();
+  } catch (error) {
+    console.error(error);
+
+    leaderboardMessage.textContent =
+      "Couldn't save your score. Please try again.";
+
+    leaderboardSubmit.disabled = false;
+    leaderboardSubmit.innerHTML =
+  '<img src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ" alt="" class="present-inline" aria-hidden="true"> Add My Score';
+  }
+}
+
+leaderboardSubmit.addEventListener("click", submitSledghogScore);
+
+leaderboardName.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitSledghogScore();
+  }
+});
+
+  function startGame() {
+    isPlaying = true;
+
+    playSound("start");
+
+    startBackgroundAudio();
+
+    startScreen.classList.add("hidden");
+
+    gameOverScreen.classList.add("hidden");
+
+    leaderboardName.value = "";
+    leaderboardName.disabled = false;
+
+    leaderboardSubmit.disabled = false;
+    leaderboardSubmit.classList.remove("hidden");
+    leaderboardSubmit.innerHTML =
+  '<img src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ" alt="" class="present-inline" aria-hidden="true"> Add My Score';
+
+    leaderboardMessage.textContent = "";
+    leaderboardList.innerHTML = "";
+    leaderboardLoading.classList.remove("hidden");
+    leaderboardLoading.textContent = "Loading leaderboard...";
+    bonusPresentMilestones = 0;
+
+    document
+      .querySelectorAll(
+        ".item, .bg-snowflake, .stage-snow, .floating-score, .close-call",
+      )
+      .forEach(function (el) {
+        el.remove();
+      });
+
+    entities = [];
+
+    score = 0;
+
+    presentsCount = 0;
+
+    streak = 0;
+
+    bestStreak = 0;
+
+    currentStage = 1;
+
+    lastStage = 1;
+
+    gameSpeed = baseGameSpeed;
+
+    presentBoostSpawns = 0;
+
+    slowBoostSpawns = 0;
+
+    treeReductionSpawns = 0;
+
+    hasShield = false;
+
+    shieldTimer = 0;
+
+    hedgehog.classList.remove("shielded");
+
+    stageStartTime = Date.now();
+
+    stageTimeRemaining = STAGE_DURATION;
+
+    levelTimer.textContent = STAGE_DURATION;
+
+    timerDisplay.classList.remove("warning");
+
+    gameOverTitle.textContent = "Whoa!";
+
+    gameOverMessage.textContent = "That tree came out of nowhere!";
+
+    gameOverEmoji.innerHTML = "<img src='https://thetoyshop.com/medias/Sledgehog-bump.png?context=bWFzdGVyfHJvb3R8MTU1NDl8aW1hZ2UvcG5nfGFHTmlMMmhrWXk4eE1qZzVPVEF3TkRVME56RXdNaTlUYkdWa1oyVm9iMmNnWW5WdGNDNXdibWN8NWZmNDE5OGFjYTIxNmExNDgxYjUzYWE5NDdlMzNiOWFhNGMzZDFhYTQ0MWFjZmNiZDQxZmNlNzRiYmE1NTc0Mg' alt='sledghog hurt' />";
+
+    const bounds = getTrackBounds();
+
+    playerX = (bounds.left + bounds.right) / 2;
+
+    targetX = playerX;
+
+    hasMoved = false;
+
+    hedgehog.classList.remove("shielded");
+
+    hedgehog.style.filter = "none";
+
+    scoreDisplay.textContent = "0";
+
+    presentsDisplay.textContent = "0";
+
+    speedIndicator.textContent = "1";
+
+    document.getElementById("streak-display").classList.remove("active", "hot");
+
+    document.getElementById("streak-value").textContent = "0";
+
+    gameContainer.classList.remove("stage-2", "stage-3", "stage-4", "stage-5");
+
+    gameContainer.classList.add("stage-1");
+
+    steerHint.classList.remove("hidden-hint");
+
+    isPlaying = true;
+
+    trackGrooves.style.animationPlayState = "running";
+
+    createBackgroundSnow();
+
+    createStageSnow(stages[0].snow);
+
+    createSpeedLines();
+
+    clearInterval(gameLoop);
+
+    clearInterval(spawnLoop);
+
+    gameLoop = setInterval(updateGame, 20);
+
+    spawnLoop = setInterval(spawnEntity, 400);
+  }
+
+  function createBackgroundSnow() {
+    const amount = window.innerWidth < 600 ? 24 : 38;
+
+    for (let i = 0; i < amount; i++) {
+      const flake = document.createElement("div");
+
+      flake.className = "bg-snowflake";
+
+      flake.textContent = Math.random() > 0.5 ? "•" : "•";
+
+      flake.style.left = Math.random() * getWidth() + "px";
+
+      flake.style.top = Math.random() * getHeight() + "px";
+
+      flake.style.fontSize = Math.random() * 12 + 6 + "px";
+
+      flake.style.animationDuration = Math.random() * 2 + 1.3 + "s";
+
+      flake.style.animationDelay = -(Math.random() * 3) + "s";
+
+      gameContainer.appendChild(flake);
+    }
+  }
+
+  function createSpeedLines() {
+    speedLines.innerHTML = "";
+
+    for (let i = 0; i < 25; i++) {
+      const line = document.createElement("div");
+
+      line.className = "speed-line";
+
+      line.style.left = Math.random() * 100 + "%";
+
+      line.style.animationDuration = Math.random() * 0.65 + 0.35 + "s";
+
+      line.style.animationDelay = -(Math.random() * 2) + "s";
+
+      speedLines.appendChild(line);
+    }
+  }
+
+  function getCollectibleIcon() {
+  if (presentBoostSpawns > 0) {
+    const boostedRoll = Math.random();
+
+    if (boostedRoll < 0.60) {
+      return "present";
+    }
+
+    if (boostedRoll < 0.825) {
+      return "apple";
+    }
+
+    return "acorn";
+  }
+
+  const icons = ["present", "present", "apple", "acorn"];
+
+  return icons[Math.floor(Math.random() * icons.length)];
+}
+
+  function spawnEntity() {
+    if (!isPlaying) {
+      return;
+    }
+
+    const currentScore = Math.floor(score / 10);
+
+    const level = Math.floor(currentScore / 80) + 1;
+
+    let obstacleChance = Math.min(
+      0.62,
+      0.32 + (currentStage - 1) * 0.055 + (level - 1) * 0.012
+    );
+
+    if (treeReductionSpawns > 0) {
+      obstacleChance *= TREE_REDUCTION_MULTIPLIER;
+    }
+
+    const type = Math.random() > obstacleChance ? "collectible" : "tree";
+
+    const entity = document.createElement("div");
+
+    const bounds = getTrackBounds();
+
+    const trackWidth = bounds.right - bounds.left;
+
+    let posX;
+
+    if (type === "tree") {
+      const playerCenter = playerX + hedgehog.offsetWidth / 2;
+
+      if (Math.random() < 0.45) {
+        const targetOffset = Math.random() * 240 - 120;
+
+        posX = playerCenter + targetOffset;
+      } else {
+        posX = bounds.left + Math.random() * trackWidth;
+      }
+
+      posX = Math.max(bounds.left - 25, Math.min(bounds.right - 75, posX));
+
+      const tooClose = entities.some(function (existing) {
+        if (existing.type !== "tree") {
+          return false;
+        }
+
+        if (existing.y > 150) {
+          return false;
+        }
+
+        return Math.abs(existing.x - posX) < 105;
+      });
+
+      if (tooClose) {
+        posX = bounds.left + Math.random() * trackWidth;
+
+        posX = Math.max(bounds.left - 25, Math.min(bounds.right - 75, posX));
+
+        const retryTooClose = entities.some(function (existing) {
+          return existing.type === "tree" &&
+            existing.y <= 150 &&
+            Math.abs(existing.x - posX) < 70;
+        });
+
+        if (retryTooClose) {
+          return;
+        }
+      }
+    } else {
+      posX = bounds.left + Math.random() * trackWidth;
+
+      posX = Math.max(bounds.left + 10, Math.min(bounds.right - 10, posX));
+    }
+
+    entity.style.left = posX + "px";
+
+    const startY = -300;
+
+    entity.style.top = startY + "px";
+
+    if (type === "collectible") {
+      const starItem = Math.random() < STAR_CHANCE;
+
+      const icon = starItem ? "star" : getCollectibleIcon();
+
+      // Store the collectible type so collision handling doesn't need to inspect its HTML.
+      entity.dataset.collectibleType = icon;
+
+      entity.classList.add("item", "collectible");
+
+      if (icon === "present") {
+        // Array of your 3 custom present image links
+        const presentImages = [
+          "https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ",
+          "https://www.thetoyshop.com/medias/edited-photo-20-.png?context=bWFzdGVyfHJvb3R8MTM5NzE5fGltYWdlL3BuZ3xhR0kwTDJoak1DOHhNamc0TXpZek16YzJOalF6TUM5bFpHbDBaV1F0Y0dodmRHOGdLREl3S1M1d2JtY3wxYzMyNmIzNzUxNGIyYjEzNDFkYmRiNDVhMmFkMmFlNzUxMTE1OTJlN2NhODhkZDRkNGQwNmU4MzEwZTM4YWM3",
+          "https://www.thetoyshop.com/medias/edited-photo-21-.png?context=bWFzdGVyfHJvb3R8MTM1NDA4fGltYWdlL3BuZ3xhR0V6TDJoaVpDOHhNamc0TXpZek16Z3pNVGsyTmk5bFpHbDBaV1F0Y0dodmRHOGdLREl4S1M1d2JtY3wyOTBmNjUwOGMyMzY4YTNiMjJkZTBhNjYwMjQ5Mjg2ODA3MzdlYTgwZWU4ZThjMmM5ZGUxZWUwNzgxYzViMjVj",
+          "https://www.thetoyshop.com/medias/edited-photo-22-.png?context=bWFzdGVyfHJvb3R8MTQ0NTEyfGltYWdlL3BuZ3xhR1kxTDJoaVl5OHhNamc0TXpZek16ZzVOelV3TWk5bFpHbDBaV1F0Y0dodmRHOGdLREl5S1M1d2JtY3xkZGIzMjg3Nzg4M2UyYzhiZTFjMjJiYWM1YjgzYzkwNzc1MzE4OTZmYWNiM2Q3Mzc1ODZmOTQ4OWQwNjRiOGVl",
+        ];
+        
+        // Pick a random image from the 3 links
+        const randomImage = presentImages[Math.floor(Math.random() * presentImages.length)];
+
+        entity.innerHTML = `
+    <img
+    src="${randomImage}"
+    alt=""
+    class="collectible-present"
+    aria-hidden="true"
+>
+  `;
+      } else if (icon === "apple") {
+        entity.innerHTML = `
+    <img src="https://thetoyshop.com/medias/apple.png?context=bWFzdGVyfHJvb3R8MjIwMnxpbWFnZS9wbmd8YURCakwyaGtPUzh4TWpnNU9UQXdORFF4TmpBek1DOWhjSEJzWlM1d2JtY3xhNDMzYzRlYjhkMzY5MDE1MjIwNDZlNzYyNzNkYmFiOTRmMDJlN2MyZDU2ZjEwZjIxMjhhY2IwYjQ0YmQzZGRh" />
+  `;
+      } else if (icon === "acorn") {
+        entity.innerHTML = `
+    <img src="https://thetoyshop.com/medias/acorn.png?context=bWFzdGVyfHJvb3R8MjY4MXxpbWFnZS9wbmd8YURCa0wyaGtOaTh4TWpnNU9UQXdORE0xTURRNU5DOWhZMjl5Ymk1d2JtY3wyMjhhODVhMTVjM2YzYzg1MDlmNGE3ZmIyM2ZlZDk3MTIyNTlkNGYxMzdlMmVhYWNmNTA2NWY1NjdjNDVmN2Yy" />
+`;
+      } else {
+        entity.innerHTML =
+          "<img src='https://thetoyshop.com/medias/gold-star.png?context=bWFzdGVyfHJvb3R8MzY5MXxpbWFnZS9wbmd8YUdOa0wyaGtPUzh4TWpnNU9UQXdORFE0TVRVMk5pOW5iMnhrSUhOMFlYSXVjRzVufDU2NjQxODAyYzJhNWNlNWE0ZDc5NzYzZDVjOTMzMDkwYmU5ZDE0NGQ4OTNhYTViZmQ1YTc1NGU0ZjNjYjIwMWI' alt='Star bonus' />";
+      }
+
+      if (starItem) {
+        entity.dataset.star = "true";
+      }
+    } else {
+      entity.classList.add("item", "tree-obstacle");
+    }
+
+    gameContainer.appendChild(entity);
+
+    entities.push({
+      element: entity,
+      x: posX,
+      y: startY,
+      type: type,
+      isStar: entity.dataset.star === "true",
+      closeCall: false,
+    });
+
+    if (presentBoostSpawns > 0) {
+      presentBoostSpawns--;
+    }
+
+    if (slowBoostSpawns > 0) {
+      slowBoostSpawns--;
+    }
+
+    if (treeReductionSpawns > 0) {
+      treeReductionSpawns--;
+    }
+  }
+
+  function showFloatingScore(text, x, y) {
+    const score = document.createElement("div");
+
+    score.className = "floating-score";
+
+    if (text === "PRESENT +100") {
+      score.innerHTML =
+        '<img src="https://www.thetoyshop.com/medias/present-2-.png?context=bWFzdGVyfHJvb3R8NzIxNnxpbWFnZS9wbmd8YUdWa0wyZzRZUzh4TWpnMk5qUTJNREkxTkRJek9DOXdjbVZ6Wlc1MElDZ3lLUzV3Ym1jfDY1ZWIwNGE4ZjRkMWExNGZkOWY0MGRkMzFiYTg4YWQzMDJlYWNmNzBiN2Q0M2I0YzBiMmFlOTE3ODYyNDVmMGQ" alt="" class="present-inline" aria-hidden="true"> PRESENT +100';
+    } else {
+      score.innerHTML = text;
+    }
+
+    score.style.left = x + "px";
+    score.style.top = y + "px";
+
+    gameContainer.appendChild(score);
+
+    setTimeout(function () {
+      score.remove();
+    }, 750);
+  }
+
+  function updateStreakDisplay() {
+    const display = document.getElementById("streak-display");
+
+    const value = document.getElementById("streak-value");
+
+    value.textContent = streak;
+
+    if (streak >= 2) {
+      display.classList.add("active");
+    } else {
+      display.classList.remove("active");
+    }
+
+    if (streak >= 3) {
+      display.classList.add("hot");
+    } else {
+      display.classList.remove("hot");
+    }
+  }
+
+  function showCloseCall(x, y) {
+    const el = document.createElement("div");
+
+    el.className = "close-call";
+
+    el.textContent = "⚡ CLOSE CALL! +50";
+
+    el.style.left = x + "px";
+
+    el.style.top = y + "px";
+
+    gameContainer.appendChild(el);
+
+    setTimeout(function () {
+      el.remove();
+    }, 850);
+  }
+
+  function updateGame() {
+    if (!isPlaying) {
+      return;
+    }
+
+    score += Math.max(1, Math.floor(gameSpeed / 2));
+
+    const currentScore = Math.floor(score / 10);
+
+    const level = Math.floor(currentScore / 80) + 1;
+
+    const stageData = stages[currentStage - 1];
+
+    const normalSpeed =
+      (baseGameSpeed + Math.min(4.0, currentScore * 0.005)) * stageData.speed;
+
+    gameSpeed = Math.min(MAX_GAME_SPEED, normalSpeed);
+
+    if (slowBoostSpawns > 0) {
+      gameSpeed *= ACORN_SLOW_MULTIPLIER;
+    }
+
+    if (hasShield) {
+      shieldTimer--;
+
+      if (shieldTimer <= 0) {
+        hasShield = false;
+        hedgehog.classList.remove("shielded");
+      }
+    }
+
+    scoreDisplay.textContent = currentScore;
+
+    // Award one bonus present for every 500 points reached
+const earnedMilestones = Math.floor(
+  currentScore / POINTS_PER_BONUS_PRESENT
+);
+
+if (earnedMilestones > bonusPresentMilestones) {
+  const newBonuses = earnedMilestones - bonusPresentMilestones;
+
+  bonusPresentMilestones = earnedMilestones;
+  presentsCount += newBonuses;
+
+  showFloatingScore(
+    "BONUS PRESENT! 🎁 +" + newBonuses,
+    playerX,
+    hedgehog.offsetTop - 40
+  );
+
+  playSound("collect");
+}
+
+    presentsDisplay.textContent = presentsCount;
+
+    speedIndicator.textContent = level;
+
+    updateStage();
+
+    if (!isPlaying) {
+      return;
+    }
+
+    updatePlayer();
+
+    const speedAmount = Math.min(1, (gameSpeed - 3.5) / 4.5);
+
+    speedLines.style.opacity = speedAmount;
+
+    trackGrooves.style.animationDuration =
+      Math.max(0.15, 3.5 / gameSpeed) + "s";
+
+    for (let i = entities.length - 1; i >= 0; i--) {
+      const ent = entities[i];
+
+      ent.y += gameSpeed;
+
+      ent.element.style.top = ent.y + "px";
+
+      const progress = Math.min(
+        1,
+        Math.max(0, (ent.y + 100) / (getHeight() + 100)),
+      );
+
+      const wobble = Math.sin(ent.y * 0.035) * 4;
+
+      if (ent.type === "tree") {
+        const treeScale = 0.62 + progress * 0.38;
+
+        ent.element.style.transform =
+          "translateX(" + wobble + "px) scale(" + treeScale + ")";
+      } else {
+        const itemScale = 0.38 + progress * 0.72;
+
+        ent.element.style.transform =
+          "translateX(" +
+          wobble +
+          "px) scale(" +
+          itemScale * 1.05 +
+          ") rotate(" +
+          ent.y * 0.7 +
+          "deg)";
+      }
+
+      const playerRect = hedgehog.getBoundingClientRect();
+
+      const entityRect = ent.element.getBoundingClientRect();
+
+      const gameRect = gameContainer.getBoundingClientRect();
+
+      const playerLeft = playerRect.left - gameRect.left;
+
+      const playerRight = playerRect.right - gameRect.left;
+
+      const playerTop = playerRect.top - gameRect.top;
+
+      const playerBottom = playerRect.bottom - gameRect.top;
+
+      const entityLeft = entityRect.left - gameRect.left;
+
+      const entityRight = entityRect.right - gameRect.left;
+
+      const entityTop = entityRect.top - gameRect.top;
+
+      const entityBottom = entityRect.bottom - gameRect.top;
+
+      
+      const playerPaddingX = playerRect.width * 0.27;
+      const playerPaddingY = playerRect.height * 0.20;
+
+      const entityPaddingX =
+        ent.type === "tree" ? entityRect.width * 0.30 : entityRect.width * 0.10;
+
+      const entityPaddingY =
+        ent.type === "tree" ? entityRect.height * 0.22 : entityRect.height * 0.10;
+
+      const collision =
+        playerRight - playerPaddingX > entityLeft + entityPaddingX &&
+        playerLeft + playerPaddingX < entityRight - entityPaddingX &&
+        playerBottom - playerPaddingY > entityTop + entityPaddingY &&
+        playerTop + playerPaddingY < entityBottom - entityPaddingY;
+
+      if (collision) {
+        if (ent.type === "collectible") {
+          playSound(ent.isStar ? "shield" : "collect");
+
+          if (ent.isStar) {
+            treeReductionSpawns = BONUS_SPAWNS;
+            hasShield = true;
+            shieldTimer = SHIELD_DURATION;
+            hedgehog.classList.add("shielded");
+
+            showFloatingScore("<img src='https://thetoyshop.com/medias/gold-star.png?context=bWFzdGVyfHJvb3R8MzY5MXxpbWFnZS9wbmd8YUdOa0wyaGtPUzh4TWpnNU9UQXdORFE0TVRVMk5pOW5iMnhrSUhOMFlYSXVjRzVufDU2NjQxODAyYzJhNWNlNWE0ZDc5NzYzZDVjOTMzMDkwYmU5ZDE0NGQ4OTNhYTViZmQ1YTc1NGU0ZjNjYjIwMWI' alt='Star bonus' width='20' class='present-inline' /> SHIELD + FEWER TREES!", ent.x, ent.y);
+          } else if (ent.element.dataset.collectibleType === "present") {
+  presentsCount++;
+  streak++;
+
+  if (streak > bestStreak) {
+    bestStreak = streak;
+  }
+
+  showFloatingScore("PRESENT +1", ent.x, ent.y);
+
+  // Every 5 presents in a row earns a bonus present
+  if (streak % 5 === 0) {
+    presentsCount++;
+
+    showFloatingScore("BONUS PRESENT! 🎁", ent.x, ent.y - 35);
+  }
+
+  updateStreakDisplay();
+} else if (ent.element.dataset.collectibleType === "apple") {
+            presentBoostSpawns = BONUS_SPAWNS;
+
+            showFloatingScore(
+  '<span class="apple-bonus-icon">' +
+    ent.element.innerHTML +
+  '</span> MORE PRESENTS!',
+  ent.x,
+  ent.y
+);
+          } else if (ent.element.dataset.collectibleType === "acorn") {
+            slowBoostSpawns = BONUS_SPAWNS;
+
+            showFloatingScore('<img src="https://thetoyshop.com/medias/acorn.png?context=bWFzdGVyfHJvb3R8MjY4MXxpbWFnZS9wbmd8YURCa0wyaGtOaTh4TWpnNU9UQXdORE0xTURRNU5DOWhZMjl5Ymk1d2JtY3wyMjhhODVhMTVjM2YzYzg1MDlmNGE3ZmIyM2ZlZDk3MTIyNTlkNGYxMzdlMmVhYWNmNTA2NWY1NjdjNDVmN2Yy" /> SLOW DOWN!', ent.x, ent.y);
+          }
+
+          ent.element.classList.add("collect-pop");
+
+          setTimeout(function () {
+            if (ent.element && ent.element.parentNode) {
+              ent.element.remove();
+            }
+          }, 350);
+
+          entities.splice(i, 1);
+
+          continue;
+        }
+
+        if (hasShield) {
+          hasShield = false;
+          shieldTimer = 0;
+          hedgehog.classList.remove("shielded");
+          ent.element.classList.add("collect-pop");
+          setTimeout(function () {
+            if (ent.element && ent.element.parentNode) {
+              ent.element.remove();
+            }
+          }, 350);
+          entities.splice(i, 1);
+          playSound("shield");
+          showFloatingScore("🛡️ SHIELD BLOCK!", ent.x, ent.y);
+          continue;
+        }
+
+        playSound("treeHit");
+
+        streak = 0;
+
+        updateStreakDisplay();
+
+        gameOver();
+
+        return;
+      }
+
+      if (
+        ent.type === "tree" &&
+        ent.y > getHeight() * 0.68 &&
+        ent.y < getHeight() * 0.68 + gameSpeed
+      ) {
+        const playerCenter = playerX + hedgehog.offsetWidth / 2;
+
+        const treeCenter = ent.x;
+
+        const distance = Math.abs(playerCenter - treeCenter);
+
+        if (distance < 75 && distance > 35 && !ent.closeCall) {
+          ent.closeCall = true;
+
+          score += 50;
+
+          showCloseCall(ent.x, ent.y);
+        }
+      }
+
+      if (ent.y > getHeight() + 150) {
+      if (
+        ent.type === "collectible" &&
+        ent.element.dataset.collectibleType === "present"
+      ) {
+        streak = 0;
+        updateStreakDisplay();
+      }
+
+      ent.element.remove();
+      entities.splice(i, 1);
+    }
+    }
+  }
+
+  function gameOver() {
+    isPlaying = false;
+
+    playSound("gameOver");
+
+    clearInterval(gameLoop);
+
+    clearInterval(spawnLoop);
+
+    trackGrooves.style.animationPlayState = "paused";
+
+    speedLines.style.opacity = "0";
+
+    gameContainer.classList.add("impact");
+
+    finalPresentsDisplay.textContent = presentsCount;
+
+    setTimeout(function () {
+      gameContainer.classList.remove("impact");
+
+      stopBackgroundAudio();
+
+      gameOverTitle.textContent = "Whoa!";
+
+      gameOverMessage.textContent = "That tree came out of nowhere!";
+
+      gameOverEmoji.innerHTML = "<img src='https://thetoyshop.com/medias/Sledgehog-bump.png?context=bWFzdGVyfHJvb3R8MTU1NDl8aW1hZ2UvcG5nfGFHTmlMMmhrWXk4eE1qZzVPVEF3TkRVME56RXdNaTlUYkdWa1oyVm9iMmNnWW5WdGNDNXdibWN8NWZmNDE5OGFjYTIxNmExNDgxYjUzYWE5NDdlMzNiOWFhNGMzZDFhYTQ0MWFjZmNiZDQxZmNlNzRiYmE1NTc0Mg' alt='sledghog hurt' />";
+
+      gameOverScreen.classList.remove("hidden");
+
+      loadSledghogLeaderboard();
+    }, 400);
+  }
+
+  function finishGame() {
+    isPlaying = false;
+
+    clearInterval(gameLoop);
+
+    clearInterval(spawnLoop);
+
+    trackGrooves.style.animationPlayState = "paused";
+
+    speedLines.style.opacity = "0";
+
+    levelTimer.textContent = "0";
+
+    timerDisplay.classList.remove("warning");
+
+    finalPresentsDisplay.textContent = presentsCount;
+
+    playSound("stageUp");
+
+    setTimeout(function() {
+      stopBackgroundAudio();
+
+      gameOverTitle.textContent = "Adventure Complete!";
+
+      gameOverMessage.textContent =
+        "You conquered all 5 stages of the mountain!";
+
+      gameOverEmoji.innerHTML = "<img src='https://www.thetoyshop.com/medias/edited-photo-13-.png?context=bWFzdGVyfHJvb3R8NTAyNjF8aW1hZ2UvcG5nfGFEWTRMMmhtT1M4eE1qZzNOalV3TlRJeE9URXdNaTlsWkdsMFpXUXRjR2h2ZEc4Z0tERXpLUzV3Ym1jfDc3ZjRkYjMxZGRhYjFiMzdiNzU4NDE3YTcxZWFiMmM2MmUxNjFiYmZhZDY3NzUyNWZlYWQ1MzZiM2ExNzdkOGY' alt='sledghog' />";
+
+      gameOverScreen.classList.remove("hidden");
+
+      loadSledghogLeaderboard();
+    }, 500);
+  }
+
+  window.addEventListener("resize", function () {
+    if (!isPlaying) {
+      return;
+    }
+
+    const bounds = getTrackBounds();
+
+    targetX = Math.max(bounds.left, Math.min(bounds.right, targetX));
+
+    playerX = Math.max(bounds.left, Math.min(bounds.right, playerX));
+  });
+</script>
