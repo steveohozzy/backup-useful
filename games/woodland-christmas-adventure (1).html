@@ -1,0 +1,4235 @@
+<style>
+#woodland-christmas-game {
+  --boardgame-night-dark: #173263;
+  --boardgame-gold: #ADCFDA;
+  --boardgame-card: #ede1c8;
+  --boardgame-card-text: #6b4329;
+  --boardgame-white: #ffffff;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 850px;
+  min-height: 620px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0f2347;
+  color: var(--boardgame-white);
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+#woodland-christmas-game,
+#woodland-christmas-game * {
+  box-sizing: border-box;
+}
+
+/* Main game container */
+
+#woodland-christmas-game #boardgame-app-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #0f2347;
+}
+
+/* HUD Bar */
+
+#woodland-christmas-game #boardgame-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(15, 35, 71, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  border-bottom: 2px solid rgba(245, 185, 66, 0.3);
+  flex-wrap: wrap;
+  z-index: 100;
+}
+
+#woodland-christmas-game #boardgame-hud h1 {
+  margin: 0;
+  padding: 0;
+  color: var(--boardgame-white);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-align: center;
+  margin: 0;
+}
+
+#woodland-christmas-game #boardgame-hud h1 span {
+  color: var(--boardgame-gold);
+}
+
+#woodland-christmas-game #boardgame-players {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 4px;
+  scrollbar-width: none;
+}
+
+#woodland-christmas-game #boardgame-players::-webkit-scrollbar {
+  display: none;
+}
+
+#woodland-christmas-game .boardgame-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #133E65;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#woodland-christmas-game .boardgame-player-chip.boardgame-active {
+  color: #133E65;
+  background: #79A6CD;
+}
+
+#woodland-christmas-game .boardgame-player-chip .boardgame-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--boardgame-white);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+#woodland-christmas-game .boardgame-player-chip.boardgame-missed {
+  opacity: 0.55;
+}
+
+/* Character images */
+
+#woodland-christmas-game .boardgame-character-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+#woodland-christmas-game .boardgame-avatar .boardgame-character-image {
+  width: 88%;
+  height: 88%;
+}
+
+#woodland-christmas-game .boardgame-token .boardgame-character-image {
+  width: 86%;
+  height: 86%;
+}
+
+#woodland-christmas-game .boardgame-character-picker img {
+  width: 32px;
+  height: 32px;
+}
+
+#woodland-christmas-game .boardgame-setup-characters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 8px;
+}
+
+#woodland-christmas-game .boardgame-setup-characters img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* 3D Cube Dice */
+
+#woodland-christmas-game .boardgame-dice-widget {
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  background: #ADCFDA;
+  padding: 10px 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+}
+
+#woodland-christmas-game .boardgame-dice-stage {
+  perspective: 500px;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+#woodland-christmas-game .boardgame-dice {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.15, 1.15, 0.35, 1.25);
+}
+
+#woodland-christmas-game .boardgame-dice-face {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  background: #3B7BB5;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.15), 
+              inset 0 3px 6px rgba(0, 0, 0, 0.25);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 4px;
+  backface-visibility: hidden;
+}
+
+#woodland-christmas-game .boardgame-dice-dot {
+  background-color: #fff;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  align-self: center;
+  justify-self: center;
+}
+
+/* Cube face positions */
+#woodland-christmas-game .boardgame-face-1 { transform: rotateY(0deg) translateZ(22px); }
+#woodland-christmas-game .boardgame-face-6 { transform: rotateY(180deg) translateZ(22px); }
+#woodland-christmas-game .boardgame-face-3 { transform: rotateY(90deg) translateZ(22px); }
+#woodland-christmas-game .boardgame-face-4 { transform: rotateY(-90deg) translateZ(22px); }
+#woodland-christmas-game .boardgame-face-2 { transform: rotateX(90deg) translateZ(22px); }
+#woodland-christmas-game .boardgame-face-5 { transform: rotateX(-90deg) translateZ(22px); }
+
+/* Explicit grid positions for every dice dot */
+#woodland-christmas-game .boardgame-dot-center { grid-area: 2 / 2 / 3 / 3; }
+#woodland-christmas-game .boardgame-dot-top-left { grid-area: 1 / 1 / 2 / 2; }
+#woodland-christmas-game .boardgame-dot-top-right { grid-area: 1 / 3 / 2 / 4 !important; }
+#woodland-christmas-game .boardgame-dot-middle-left { grid-area: 2 / 1 / 3 / 2; }
+#woodland-christmas-game .boardgame-dot-middle-right { grid-area: 2 / 3 / 3 / 4; }
+#woodland-christmas-game .boardgame-dot-bottom-left { grid-area: 3 / 1 / 4 / 2; }
+#woodland-christmas-game .boardgame-dot-bottom-right { grid-area: 3 / 3 / 4 / 4; }
+
+#woodland-christmas-game .boardgame-dice-controls {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 3px;
+  text-align: center;
+}
+
+#woodland-christmas-game #boardgame-turn-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: #173A6A;
+  margin-left: 8px;
+}
+
+#woodland-christmas-game .boardgame-roll-button {
+  background: #3B7BB5;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #133667;
+}
+
+#woodland-christmas-game .boardgame-roll-button:not(:disabled) {
+  animation: roll-button-pulse 1.8s infinite ease-in-out;
+}
+
+#woodland-christmas-game .boardgame-roll-button:active {
+  transform: scale(1);
+}
+
+#woodland-christmas-game .boardgame-roll-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@keyframes roll-button-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 2px 0 #254F76, 0 0 0 0 rgba(99, 136, 178, 0.7);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 2px 0 #254F76, 0 0 0 8px rgba(99, 136, 178, 0);
+  }
+}
+
+/* Board scroller */
+
+#woodland-christmas-game #boardgame-scroller {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  background: #0f2347;
+}
+
+#woodland-christmas-game #boardgame-board-viewport {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  height: 1400px;
+  min-height: 1400px;
+  padding: 60px 40px;
+  box-shadow: 0 0 50px rgba(0,0,0,0.7);
+  flex-shrink: 0;
+  background: #0f2347;
+  width: max-content;
+}
+
+#woodland-christmas-game .boardgame-board-panel {
+  position: relative;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+#woodland-christmas-game .boardgame-board-panel + .boardgame-board-panel {
+  margin-left: -1% !important;
+}
+
+#woodland-christmas-game #boardgame-panel-0 { z-index: 1; }
+#woodland-christmas-game #boardgame-panel-1 { z-index: 2; }
+#woodland-christmas-game #boardgame-panel-2 { z-index: 3; }
+
+#woodland-christmas-game .boardgame-artwork-stage {
+  display: block;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Board spaces and player tokens */
+
+#woodland-christmas-game .boardgame-panel-spaces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#woodland-christmas-game .boardgame-token {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  margin-top: -36px;
+  border-radius: 50%;
+  background: var(--boardgame-white);
+  border: 5px solid var(--boardgame-gold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.6);
+  transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1), top 0.3s cubic-bezier(0.25, 1, 0.5, 1), transform 0.2s;
+  z-index: 10;
+  overflow: hidden;
+  user-select: none;
+}
+
+#woodland-christmas-game .boardgame-token.boardgame-hop {
+  transform: translateY(-30px) scale(1.15);
+}
+
+#woodland-christmas-game .boardgame-token.boardgame-current {
+  z-index: 15;
+  animation: boardgame-token-bob 1.2s infinite ease-in-out;
+}
+
+@keyframes boardgame-token-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Game overlays */
+
+#woodland-christmas-game .boardgame-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 25, 55, 0.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 5px;
+  overflow-y: auto;
+}
+
+#woodland-christmas-game .boardgame-overlay.boardgame-visible {
+  display: flex;
+}
+
+#woodland-christmas-game .boardgame-modal-panel {
+  max-width: 480px;
+  width: 100%;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 24px;
+  text-align: center;
+  border: 1px solid rgba(186, 230, 253, .6);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(19, 50, 91, .96), rgba(6, 19, 46, .97));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .4), 0 0 35px rgba(56, 189, 248, .15);
+  animation: boardgame-modal-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#woodland-christmas-game .boardgame-modal-panel p b {
+  display: block;
+}
+
+@keyframes boardgame-modal-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+#woodland-christmas-game .intro-footer-image {
+  margin-top: -40px;
+  max-width: 90%;
+}
+
+#woodland-christmas-game .intro-footer-image img {
+  width: 100%;
+  height: auto;
+}
+
+#woodland-christmas-game .intro-stick {
+  margin-right: -14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+#woodland-christmas-game .intro-stick img {
+  position: absolute;
+  right: -13px;
+  top: -36px
+}
+
+#woodland-christmas-game .boardgame-modal-panel .intro-stick + h2 + .game-logo {
+  margin-top: -65px;
+}
+
+#woodland-christmas-game .boardgame-modal-panel h2 {
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1;
+  margin: 10px 0 0;
+  padding: 0;
+  color: #fff;
+  text-shadow: 0 3px 14px rgba(253, 224, 71, .15);
+}
+
+#woodland-christmas-game h1 + .game-logo {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#woodland-christmas-game h1 + .game-logo img {
+  width: 100%;
+  height: auto;
+  max-height: 90px;
+  margin: 0;
+}
+
+#woodland-christmas-game h3 {
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 18px;
+}
+
+#woodland-christmas-game .boardgame-modal-panel p {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 10px 0;
+  padding: 0;
+  color: #e0f2fe;
+}
+
+#woodland-christmas-game .boardgame-big-emoji {
+  font-size: 52px;
+  line-height: 1.1;
+  margin: 4px 0;
+  max-width: 50%;
+  margin: auto;
+}
+
+#woodland-christmas-game .boardgame-big-emoji img {
+  width: 100%;
+  height: auto;
+}
+
+/* Game buttons */
+
+#woodland-christmas-game .boardgame-action-button {
+  background: #173263;
+  color: var(--boardgame-white);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 6px;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #0a1937;
+  max-width: 100%;
+}
+
+#woodland-christmas-game .boardgame-action-button.boardgame-gold-button {
+  background: #ADCFDA;
+  color: #204371;
+  box-shadow: 0 4px 0 #6296B2;
+  position: relative;
+  z-index: 2;
+}
+
+#woodland-christmas-game .boardgame-action-button.boardgame-cancel-button {
+  background: #7a889b;
+  color: #ffffff;
+  box-shadow: 0 4px 0 #4a5568;
+}
+
+#woodland-christmas-game .boardgame-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+#woodland-christmas-game .boardgame-modal-actions .boardgame-action-button {
+  flex: 1 1 100px;
+  margin: 0;
+}
+
+/* Player count selector */
+
+#woodland-christmas-game .boardgame-player-counts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0 18px;
+}
+
+#woodland-christmas-game .boardgame-player-counts button {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #e7eef7;
+  color: #173263;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+#woodland-christmas-game .boardgame-player-counts button.boardgame-selected {
+  background: #173263;
+  color: var(--boardgame-white);
+  border-color: #173263;
+}
+
+/* Game mode selector */
+
+#woodland-christmas-game .boardgame-mode-buttons button {
+  width: auto;
+  min-height: 42px;
+  height: auto;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+#woodland-christmas-game label {
+  color: #173263;
+  margin: 0 0 8px 0;
+  display: block;
+}
+
+.boardgame-online-panel strong {
+  color: #173263;
+}
+
+#woodland-christmas-game label[for="boardgame-online-pin-input"] {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Player setup rows */
+
+#woodland-christmas-game .boardgame-player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 16px;
+  background: #f1f5fa;
+  flex-wrap: wrap;
+}
+
+#woodland-christmas-game .boardgame-player-row input {
+  flex: 1;
+  min-width: 120px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid #cfdbea;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  color: #173263;
+}
+
+#woodland-christmas-game .boardgame-character-picker {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#woodland-christmas-game .boardgame-character-picker button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--boardgame-white);
+  border: 3px solid #cfdbea;
+  font-family: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 2px;
+}
+
+#woodland-christmas-game .boardgame-character-picker button.boardgame-selected {
+  border-color: #173263;
+  background: #fff4dc;
+}
+
+/* Woodland Wisdom card */
+
+#woodland-christmas-game .boardgame-wisdom-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1 / 1;
+  margin: 12px auto 16px;
+  padding: 22px 20px 16px;
+  overflow: hidden;
+  color: #ffffff;
+  background-image: url("https://www.thetoyshop.com/medias/Gemini-Generated-Image-l0s35yl0s35yl0s3.jpeg?context=bWFzdGVyfHJvb3R8MjUzMjcyfGltYWdlL2pwZWd8YUdabEwyaG1aaTh4TWpnNU1UVXdNemMxTlRJNU5DOUhaVzFwYm1sZlIyVnVaWEpoZEdWa1gwbHRZV2RsWDJ3d2N6TTFlV3d3Y3pNMWVXd3djek11YW5CbFp3fDg3YThkODQ4MTAwMTg1OThkMTk2NWRmYjJiZTM2ODFmNjc2ZjBhNWYyMDk2OWYyYTA5NDdkMWI4NWUxZWE0YWY");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+#woodland-christmas-game .boardgame-wisdom-card:before,
+#woodland-christmas-game .boardgame-wisdom-card:after {
+  display: none;
+  content: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-header {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 5px 8px;
+  color: #ffffff;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow:
+    0 2px 4px rgba(0,0,0,0.9),
+    0 1px 2px rgba(0,0,0,0.9);
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(100% - 28px);
+  margin: 0 auto;
+  padding: 12px 18px 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-question-label,
+#woodland-christmas-game .boardgame-wisdom-card-answer-label {
+  display: block;
+  margin: 0 0 5px;
+  color: #ffffff;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 800;
+  text-shadow:
+    0 2px 4px rgba(0,0,0,0.95),
+    0 1px 2px rgba(0,0,0,0.9);
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-question {
+  margin: 0 auto 12px;
+  color: #ffffff;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 800;
+  text-shadow:
+    0 2px 5px rgba(0,0,0,0.95),
+    0 1px 2px rgba(0,0,0,0.9);
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-answer-input {
+  display: block;
+  width: 100%;
+  max-width: 210px;
+  margin: 5px auto 6px;
+  padding: 8px 10px;
+  border: 2px solid rgba(255,255,255,0.9);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.92);
+  color: #173263;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-answer-input:focus {
+  border-color: #f5b942;
+  box-shadow: 0 0 0 3px rgba(245,185,66,0.35);
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-answer-input.boardgame-bot-typing {
+  border-color: #f5b942 !important;
+  box-shadow: 0 0 0 3px rgba(245,185,66,0.35);
+  animation: boardgame-bot-glow 1.2s ease-in-out infinite;
+}
+
+#woodland-christmas-game .boardgame-bot-typing-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: boardgame-bot-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes boardgame-bot-glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(245,185,66,0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(245,185,66,0.5); }
+}
+
+@keyframes boardgame-bot-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-feedback {
+  min-height: 15px;
+  margin: 3px 0 0;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 800;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.95);
+}
+
+#woodland-christmas-game .boardgame-wisdom-card-footer {
+  margin: 9px 0 0;
+  color: #ffffff;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-shadow:
+    0 2px 5px rgba(0,0,0,0.95),
+    0 1px 2px rgba(0,0,0,0.9);
+}
+
+#woodland-christmas-game .boardgame-wisdom-result-icon {
+  font-size: 34px;
+  line-height: 1;
+  margin: 0 0 8px;
+}
+
+#woodland-christmas-game #boardgame-toast {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%) scale(0);
+  background: #6388B2;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  z-index: 120;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  max-width: 90%;
+  text-align: center;
+  pointer-events: none;
+}
+
+#woodland-christmas-game #boardgame-toast.boardgame-toast-visible {
+  transform: translateX(-50%) translateY(-50%) scale(1);
+}
+
+#woodland-christmas-game .boardgame-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+  #woodland-christmas-game {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: calc(100vh - var(--site-header-height, 0px));
+    height: calc(100dvh - var(--site-header-height, 0px));
+    min-height: 0;
+    max-height: calc(100dvh - (var(--site-header-height, 0px) + 30px));
+    overflow: hidden;
+    isolation: isolate;
+    background: #0f2347;
+    color: var(--boardgame-white);
+    font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+  }
+
+  #woodland-christmas-game h1 + .game-logo img {
+    width: auto;
+    height: 25px;
+    max-height: 25px;
+    margin: 0;
+  }
+
+  #woodland-christmas-game #boardgame-hud {
+    padding: 6px 10px;
+  }
+
+  #woodland-christmas-game #boardgame-hud h1 {
+    font-size: 14px;
+  }
+
+  #woodland-christmas-game .boardgame-player-chip {
+    font-size: 12px;
+    padding: 2px 6px 2px 2px;
+  }
+
+  #woodland-christmas-game .boardgame-player-chip .boardgame-avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  #woodland-christmas-game .boardgame-dice-widget {
+    padding: 4px 8px;
+    gap: 8px;
+  }
+
+  #woodland-christmas-game .boardgame-dice-stage {
+    width: 40px;
+    height: 40px;
+  }
+
+  #woodland-christmas-game .boardgame-dice {
+    width: 46px;
+    height: 46px;
+  }
+
+  #woodland-christmas-game .boardgame-dice-face {
+    width: 46px;
+    height: 46px;
+  }
+
+  #woodland-christmas-game #boardgame-board-viewport {
+    height: 900px;
+    min-height: 900px;
+    padding: 50px 20px;
+  }
+
+  #woodland-christmas-game .boardgame-token {
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+    margin-top: -28px;
+  }
+
+  #woodland-christmas-game .boardgame-modal-panel {
+    padding: 20px 16px;
+  }
+
+  #woodland-christmas-game .boardgame-wisdom-card {
+    max-width: 290px;
+  }
+
+  #woodland-christmas-game .boardgame-wisdom-card-inner {
+    padding: 10px 14px 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  #woodland-christmas-game #boardgame-hud {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+    height: 146px;
+    min-height: 146px;
+    padding: 7px 10px 5px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  #woodland-christmas-game #boardgame-hud h1 {
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    line-height: 18px;
+    flex: 0 0 18px;
+  }
+
+  #woodland-christmas-game #boardgame-players {
+    display: flex;
+    flex: 0 0 30px;
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    gap: 6px;
+    padding: 1px 2px 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #woodland-christmas-game #boardgame-players::-webkit-scrollbar {
+    display: none;
+  }
+
+  #woodland-christmas-game .boardgame-player-chip {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    height: 26px;
+    gap: 5px;
+    padding: 2px 8px 2px 3px;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  #woodland-christmas-game .boardgame-player-chip .boardgame-avatar {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  #woodland-christmas-game .boardgame-dice-widget {
+    align-self: center;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    max-width: 100%;
+    min-height: 68px;
+    padding: 3px 10px;
+    gap: 9px;
+    border-radius: 12px;
+  }
+
+  #woodland-christmas-game .boardgame-dice-stage {
+    flex: 0 0 38px;
+    width: 48px;
+    height: 58px;
+    perspective: 500px;
+    overflow: visible;
+  }
+
+  #woodland-christmas-game .boardgame-dice {
+    width: 46px;
+    height: 46px;
+    transform-style: preserve-3d;
+  }
+
+  #woodland-christmas-game .boardgame-dice-face {
+    width: 46px;
+    height: 46px;
+    padding: 4px;
+    border-radius: 7px;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+  }
+
+  #woodland-christmas-game .boardgame-face-1 { transform: rotateY(0deg) translateZ(18px); }
+  #woodland-christmas-game .boardgame-face-2 { transform: rotateX(90deg) translateZ(18px); }
+  #woodland-christmas-game .boardgame-face-3 { transform: rotateY(90deg) translateZ(18px); }
+  #woodland-christmas-game .boardgame-face-4 { transform: rotateY(-90deg) translateZ(18px); }
+  #woodland-christmas-game .boardgame-face-5 { transform: rotateX(-90deg) translateZ(18px); }
+  #woodland-christmas-game .boardgame-face-6 { transform: rotateY(180deg) translateZ(18px); }
+
+  #woodland-christmas-game .boardgame-dice-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  #woodland-christmas-game .boardgame-dot-top-right {
+    grid-area: 1 / 3 / 2 / 4 !important;
+  }
+
+  #woodland-christmas-game .boardgame-dot-middle-right {
+    grid-area: 2 / 3 / 3 / 4;
+  }
+
+  #woodland-christmas-game .boardgame-dice-controls {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  #woodland-christmas-game #boardgame-turn-label {
+    font-size: 10px;
+    line-height: 12px;
+    white-space: nowrap;
+  }
+
+  #woodland-christmas-game .boardgame-roll-button {
+    padding: 6px 15px;
+    font-size: 14px;
+    line-height: 15px;
+    white-space: nowrap;
+  }
+
+  #woodland-christmas-game #boardgame-scroller {
+    padding-top: 136px;
+    scroll-padding-top: 136px;
+  }
+
+  #woodland-christmas-game #boardgame-board-viewport {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  #woodland-christmas-game #boardgame-hud {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  #woodland-christmas-game .boardgame-player-chip {
+    gap: 4px;
+    padding-right: 6px;
+    font-size: 10px;
+  }
+
+  #woodland-christmas-game .boardgame-dice-widget {
+    gap: 7px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  #woodland-christmas-game .boardgame-wisdom-card {
+    max-width: 270px;
+  }
+}
+
+#woodland-christmas-game #boardgame-msg-body.boardgame-wisdom-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1 / 1;
+  max-height: none;
+  overflow: visible;
+  padding: 32px 34px 24px;
+  margin: auto;
+  background-color: transparent;
+  background-image: url("https://www.thetoyshop.com/medias/edited-photo-37-.png?context=bWFzdGVyfHJvb3R8MTY0MzAwfGltYWdlL3BuZ3xhRGRrTDJoaFlTOHhNamc1TkRjNE1UUXdOekkyTWk5bFpHbDBaV1F0Y0dodmRHOGdLRE0zS1M1d2JtY3xiNTc0YTA5ODE2MDc2YTY3Mzg2NmU0NThmYjFmYmY3ZWI5ZGI4N2YzYzAxM2Q0OWE2MGJlOTZhY2EwYjYzOWI1");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #6b4329;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #6b4329;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-header {
+  color: #DED1B2;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-inner {
+  flex: 1;
+  height: auto;
+  justify-content: center;
+  padding: 8px 14px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-question-label,
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-answer-label {
+  color: #805333;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-question {
+  color: #59351e;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-shadow: none;
+  padding: 0 35px;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-answer-input {
+  background: rgba(255, 250, 235, 0.9);
+  border: 2px solid #b8956c;
+  border-radius: 8px;
+  color: #59351e;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-feedback {
+  color: #805333;
+  text-shadow: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-footer {
+  color: #68452c;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+#woodland-christmas-game .boardgame-wisdom-modal .boardgame-action-button {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  margin: 4px auto 4px;
+  padding: 10px 25px;
+  background: #704426;
+  color: #fff4df;
+  border: 2px solid #59351e;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #422516;
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  #woodland-christmas-game #boardgame-msg-body.boardgame-wisdom-modal {
+    width: min(94vw, 360px);
+    padding: 27px 27px 20px;
+  }
+
+  #woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-question {
+    font-size: 16px;
+  }
+
+  #woodland-christmas-game .boardgame-wisdom-modal .boardgame-wisdom-card-header {
+    font-size: 15px;
+  }
+}
+
+.boardgame-character-landing {
+  width: 30%;
+  margin: 0 auto;
+}
+
+#woodland-christmas-game .boardgame-winner-celebration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 110;
+  pointer-events: none;
+}
+
+#woodland-christmas-game.boardgame-celebrating {
+  box-shadow: inset 0 0 0 4px rgba(245, 185, 66, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #woodland-christmas-game.boardgame-celebrating {
+    box-shadow: none;
+  }
+}
+.breadcrumb-section {display: none;}
+
+/* Online multiplayer lobby */
+#woodland-christmas-game .boardgame-online-panel{display:none;margin:14px 0;padding:14px;border:1px solid rgba(23,50,99,.2);border-radius:14px;background:#f4f7fb;text-align:left}
+#woodland-christmas-game .boardgame-online-panel.boardgame-online-active{display:block}
+#woodland-christmas-game .boardgame-online-panel input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #b8c4d5;border-radius:8px;margin:5px 0 10px;font:inherit; color: #173263;}
+#woodland-christmas-game .boardgame-online-actions{display:flex;gap:8px;flex-wrap:wrap}
+#woodland-christmas-game .boardgame-online-actions button{flex:1;min-width:120px}
+#woodland-christmas-game .boardgame-online-status{font-size:14px;line-height:1.45;margin:9px 0;color:#173263;overflow-wrap:anywhere}
+#woodland-christmas-game .boardgame-online-pin{font-size:18px;font-weight:800;letter-spacing:5px;text-align:center;padding:8px;color:#173263}
+#woodland-christmas-game .boardgame-online-start{display:none;width:100%;margin-top:10px}
+
+#woodland-christmas-game .boardgame-online-share {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e7eef8;
+  text-align: center;
+}
+
+#woodland-christmas-game .boardgame-online-share p {
+  margin: 0 0 10px;
+  color: #173263;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+#woodland-christmas-game .boardgame-online-share .boardgame-online-actions {
+  gap: 8px;
+}
+
+#woodland-christmas-game .boardgame-online-share button {
+  flex: 1 1 120px;
+}
+
+#woodland-christmas-game .boardgame-winner-character {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 14px auto 8px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.3));
+  animation: woodlandWinnerBounce 2s ease-in-out infinite;
+}
+
+#woodland-christmas-game .boardgame-winner-divider {
+  width: 100%;
+  height: 1px;
+  margin: 17px 0;
+  background: linear-gradient(90deg, transparent, rgba(248, 217, 133, 0.7), transparent);
+}
+
+#woodland-christmas-game .boardgame-winner-replay {
+  margin-top: 19px;
+}
+
+#woodland-christmas-game .boardgame-winner-replay .boardgame-action-button {
+  min-width: 140px;
+}
+
+@keyframes woodlandWinnerBounce {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+@media (max-width: 480px) {
+  #woodland-christmas-game .boardgame-winner-character {
+    width: 92px;
+    height: 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #woodland-christmas-game .boardgame-winner-character {
+    animation: none;
+  }
+}
+
+.game-logo img {
+  max-width: 70%;
+  margin: 0 auto;
+}
+
+.visually-hidden {
+position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+}
+
+#boardgame-prows {
+  position: relative;
+  z-index: 2;
+}
+.boardgame-winner-competition.footer-image img {
+  max-width: 100%;
+  height: auto;
+}
+.copyright {
+  font-size: 10px;
+}
+</style>
+
+<div id="woodland-christmas-game">
+
+  <div id="boardgame-app-container">
+
+    <div id="boardgame-hud">
+      <h1 class="visually-hidden">Fabian's Fesitve Adventure</h1>
+      <div class="game-logo">
+        <img src="https://thetoyshop.com/medias/Festove-Adventure-logo-1.png?context=bWFzdGVyfHJvb3R8NTc2MjB8aW1hZ2UvcG5nfGFHSTVMMmhqWkM4eE1qZzVPVEF3TURRMU1URXdNaTlHWlhOMGIzWmxJRUZrZG1WdWRIVnlaU0JzYjJkdklERXVjRzVufDU5OTkzOWIzM2NmZjdmNDFiNWFkZWY1NGQ0ZjI0MGNjOWJmMmU2MTYxN2QxMDczYzFhZmUzMjc2ZWYwNWU0ZGQ" alt="Fabian's Fesitve Adventure" />
+      </div>
+      <div id="boardgame-players"></div>
+
+      <div class="boardgame-dice-widget">
+        <div class="boardgame-dice-stage" id="boardgame-toy-dice-stage" onclick="window.rollDice()">
+          <div id="boardgame-toy-dice" class="boardgame-dice" style="transform: rotateX(0deg) rotateY(0deg);">
+            <div class="boardgame-dice-face boardgame-face-1"><span class="boardgame-dice-dot boardgame-dot-center"></span></div>
+            <div class="boardgame-dice-face boardgame-face-2"><span class="boardgame-dice-dot boardgame-dot-top-left"></span><span class="boardgame-dice-dot boardgame-dot-bottom-right"></span></div>
+            <div class="boardgame-dice-face boardgame-face-3"><span class="boardgame-dice-dot boardgame-dot-top-left"></span><span class="boardgame-dice-dot boardgame-dot-center"></span><span class="boardgame-dice-dot boardgame-dot-bottom-right"></span></div>
+            <div class="boardgame-dice-face boardgame-face-4"><span class="boardgame-dice-dot boardgame-dot-top-left"></span><span class="boardgame-dice-dot boardgame-dot-top-right"></span><span class="boardgame-dice-dot boardgame-dot-bottom-left"></span><span class="boardgame-dice-dot boardgame-dot-bottom-right"></span></div>
+            <div class="boardgame-dice-face boardgame-face-5"><span class="boardgame-dice-dot boardgame-dot-top-left"></span><span class="boardgame-dice-dot boardgame-dot-top-right"></span><span class="boardgame-dice-dot boardgame-dot-center"></span><span class="boardgame-dice-dot boardgame-dot-bottom-left"></span><span class="boardgame-dice-dot boardgame-dot-bottom-right"></span></div>
+            <div class="boardgame-dice-face boardgame-face-6"><span class="boardgame-dice-dot boardgame-dot-top-left"></span><span class="boardgame-dice-dot boardgame-dot-top-right"></span><span class="boardgame-dice-dot boardgame-dot-middle-left"></span><span class="boardgame-dice-dot boardgame-dot-middle-right"></span><span class="boardgame-dice-dot boardgame-dot-bottom-left"></span><span class="boardgame-dice-dot boardgame-dot-bottom-right"></span></div>
+          </div>
+        </div>
+
+        <div class="boardgame-dice-controls">
+          <span id="boardgame-turn-label">Turn</span>
+          <button type="button" class="boardgame-roll-button" id="boardgame-roll-btn" onclick="window.rollDice()">ROLL</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="boardgame-scroller">
+      <div id="boardgame-board-viewport">
+
+        <div class="boardgame-board-panel" id="boardgame-panel-0">
+          <img class="boardgame-artwork-stage" src="https://www.thetoyshop.com/medias/Christmas-Boardgame-2026-V4-DSM-Xmas-2026-Boardgame-1-A4.jpg?context=bWFzdGVyfHJvb3R8MjE4NDE5N3xpbWFnZS9qcGVnfGFEWTJMMmczTmk4eE1qZzVNRFV6T0RNeE1UY3hNQzlEYUhKcGMzUnRZWE1nUW05aGNtUm5ZVzFsSURJd01qWWdWalFnTFNCRVUwMWZXRzFoY3lBeU1ESTJJRUp2WVhKa1oyRnRaU0F4SUVFMExtcHdad3wyN2YwYTA2MDYwOTdlMTZhMmQwMDgxNTYzNzQyOGM4NWFjMmYwMjQyZDBiZWY3ZDk5OGEwZTJkZDg5MjdkOWU1" alt="Stage 1 - Moonlit Woods" loading="eager">
+          <div class="boardgame-panel-spaces" id="boardgame-spaces-0"></div>
+        </div>
+
+        <div class="boardgame-board-panel" id="boardgame-panel-1">
+          <img class="boardgame-artwork-stage" src="https://www.thetoyshop.com/medias/Christmas-Boardgame-2026-V4-DSM-Xmas-2026-Boardgame-2-A4.jpg?context=bWFzdGVyfHJvb3R8MjAzNDkzMHxpbWFnZS9qcGVnfGFHSTRMMmczTlM4eE1qZzVNRFV6T0RNM056STBOaTlEYUhKcGMzUnRZWE1nUW05aGNtUm5ZVzFsSURJd01qWWdWalFnTFNCRVUwMWZXRzFoY3lBeU1ESTJJRUp2WVhKa1oyRnRaU0F5SUVFMExtcHdad3xmYTJlMzNkOGFhZGU0YzM5ZmNlYTMwMGZiN2E0N2RmZWU5NmU0M2M1MjVhMTYyYzUxZjY5NDJkZDExY2JkMGMx" alt="Stage 2 - Under the Burrows" loading="eager">
+          <div class="boardgame-panel-spaces" id="boardgame-spaces-1"></div>
+        </div>
+
+        <div class="boardgame-board-panel" id="boardgame-panel-2">
+          <img class="boardgame-artwork-stage" src="https://www.thetoyshop.com/medias/Christmas-Boardgame-2026-V5-for-download-Xmas-2026-Boardgame-3-A4.jpg?context=bWFzdGVyfHJvb3R8MjEwNTg5M3xpbWFnZS9qcGVnfGFEUXpMMmczTUM4eE1qZzVORGt3TVRBME16SXpNQzlEYUhKcGMzUnRZWE1nUW05aGNtUm5ZVzFsSURJd01qWWdWalV0Wm05eUlHUnZkMjVzYjJGa1gxaHRZWE1nTWpBeU5pQkNiMkZ5WkdkaGJXVWdNeUJCTkM1cWNHY3w3ZTVjYWQ3OTdhYjI4OTYyYzYwMTk5MmQ1N2VkNWQ4YzdhNmE4NTA5YmQ3MWY2NzQyMDMxN2YwYjRjN2QzNTI5" alt="Stage 3 - Snowy Hills" loading="eager">
+          <div class="boardgame-panel-spaces" id="boardgame-spaces-2"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup overlay -->
+  <div class="boardgame-overlay boardgame-visible" id="boardgame-setup">
+    <div class="boardgame-modal-panel">
+      <div class="intro-stick"><img src="https://www.thetoyshop.com/medias/Branch.png?context=bWFzdGVyfHJvb3R8NDE3NHxpbWFnZS9wbmd8YURRNUwyaGtPQzh4TWpnNU9UQXdNREV5TXpReU1pOUNjbUZ1WTJndWNHNW58N2VkZjQyMDNkZmFlMWIxMWQ2ZDE3ZmY2MDRkMzczNWQxOTkyYzMwMjE1ZjBhMGJlYzQ4ODIzOTVkMjZlMDk1NA" alt="stick" /></div>
+      <h2 class="visually-hidden">Fabian's Festive Adventure</h2>
+      <div class="game-logo">
+        <img src="https://thetoyshop.com/medias/Festove-Adventure-logo-1.png?context=bWFzdGVyfHJvb3R8NTc2MjB8aW1hZ2UvcG5nfGFHSTVMMmhqWkM4eE1qZzVPVEF3TURRMU1URXdNaTlHWlhOMGIzWmxJRUZrZG1WdWRIVnlaU0JzYjJkdklERXVjRzVufDU5OTkzOWIzM2NmZjdmNDFiNWFkZWY1NGQ0ZjI0MGNjOWJmMmU2MTYxN2QxMDczYzFhZmUzMjc2ZWYwNWU0ZGQ" alt="Fabian's Fesitve Adventure" />
+      </div>
+      <p>Santa’s lost his toys, can you help him find them?<br />How would you like to play?</p>
+      <div class="boardgame-player-counts boardgame-mode-buttons" id="boardgame-mode-btns">
+        <button type="button" class="boardgame-selected" data-mode="friends">Play with Friends</button>
+        <button type="button" data-mode="computer">Play Against the Computer</button>
+        <button type="button" data-mode="online">Play Online</button>
+      </div>
+      <div class="boardgame-online-panel" id="boardgame-online-panel">
+        <strong>Play with someone on another device</strong>
+        <label for="boardgame-online-name">Room name (only used when creating a room)</label>
+        <input id="boardgame-online-name" type="text" maxlength="24" placeholder="e.g. TEST room">
+        <div class="boardgame-online-actions">
+          <button type="button" class="boardgame-action-button boardgame-gold-button" id="boardgame-create-room">Create a room</button>
+        </div>
+        <label for="boardgame-online-pin-input">Or enter a six-digit room PIN</label>
+        <input id="boardgame-online-pin-input" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+        <div class="boardgame-online-actions">
+          <button type="button" class="boardgame-action-button" id="boardgame-join-room">Join room</button>
+        </div>
+        <div class="boardgame-online-status" id="boardgame-online-status" aria-live="polite">Choose a character below, then create or join a room.</div>
+        <div class="boardgame-online-pin" id="boardgame-online-pin" hidden></div>
+        <div class="boardgame-online-share" id="boardgame-online-share" hidden>
+          <p>Invite your friends to join your adventure!</p>
+          <div class="boardgame-online-actions">
+            <button type="button" class="boardgame-action-button boardgame-gold-button" id="boardgame-share-invite">
+              Share invite
+            </button>
+            <button type="button" class="boardgame-action-button" id="boardgame-share-whatsapp">
+              WhatsApp
+            </button>
+            <button type="button" class="boardgame-action-button" id="boardgame-share-facebook">
+              Facebook
+            </button>
+            <button type="button" class="boardgame-action-button" id="boardgame-copy-invite">
+              Copy invite
+            </button>
+          </div>
+        </div>
+        <button type="button" class="boardgame-action-button boardgame-gold-button boardgame-online-start" id="boardgame-online-start">Start online adventure</button>
+      </div>
+      <p id="boardgame-player-instruction">Select the number of players:</p>
+      <div class="boardgame-player-counts" id="boardgame-count-btns"></div>
+      <div id="boardgame-prows"></div>
+      <button type="button" class="boardgame-action-button boardgame-gold-button" id="boardgame-start-btn">Start Adventure!</button>
+      <div class="intro-footer-image"><img src="https://www.thetoyshop.com/medias/Santas-sack.png?context=bWFzdGVyfHJvb3R8MTk0MzB8aW1hZ2UvcG5nfGFHTmhMMmhrTUM4eE1qZzVPVEF3TURNNE5UVTJOaTlUWVc1MFlYTWdjMkZqYXk1d2JtY3w5ZmIzMWYyMmI2MGU3YzcwY2JkMjIwYmY3ZmM1NjYxZmRjYzRhYjg5ZDU1ZWJjOGY1ZmM1ODIxOTlkNjc4ZDNj" alt="santa sack" /></div>
+    </div>
+  </div>
+
+  <!-- Message overlay -->
+  <div class="boardgame-overlay" id="boardgame-msg">
+    <div class="boardgame-modal-panel" id="boardgame-msg-body"></div>
+  </div>
+
+  <div id="boardgame-toast"></div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getDatabase, ref, set, get, onValue, update, remove, push, onDisconnect, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+var firebaseConfig = {
+  apiKey: "AIzaSyDKR730iaG6o4QQv3QNpvKAQizNQIhPiNM",
+  authDomain: "woodlan-adventure.firebaseapp.com",
+  projectId: "woodlan-adventure",
+  storageBucket: "woodlan-adventure.firebasestorage.app",
+  messagingSenderId: "506412622035",
+  appId: "1:506412622035:web:3ef760034a3126f8d43426",
+  databaseURL: "https://woodlan-adventure-default-rtdb.europe-west1.firebasedatabase.app"
+};
+try {
+  var app = initializeApp(firebaseConfig, "woodlandAdventureMultiplayer");
+  var auth = getAuth(app);
+  var db = getDatabase(app);
+  window._FB = {
+    auth: auth, db: db, ref: ref, set: set, get: get, onValue: onValue,
+    update: update, remove: remove, push: push, onDisconnect: onDisconnect,
+    runTransaction: runTransaction, serverTimestamp: serverTimestamp,
+    signIn: function() { return auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth).then(function(r){return r.user;}); }
+  };
+} catch (e) {
+  window._FB_ERROR = e;
+}
+</script>
+<script>
+(function() {
+  var gameRoot = document.getElementById("woodland-christmas-game");
+
+  if (!gameRoot || gameRoot.getAttribute("data-boardgame-initialised") === "true") {
+    return;
+  }
+
+  gameRoot.setAttribute("data-boardgame-initialised", "true");
+
+  var boardgameCelebrationFrame = null;
+  var boardgameCelebrationTimer = null;
+  var boardgameCelebrationCanvas = null;
+  var boardgameCelebrationContext = null;
+  var boardgameCelebrationAudio = null;
+  var boardgameCelebrationAudioTimer = null;
+  var boardgameWinnerMp3Audio = null;
+  var boardgameGameOver = false;
+  var boardgameSnowflakes = [];
+  var boardgameFireworks = [];
+  var boardgameConfetti = [];
+
+  var CHARACTERS = {
+    fox:      { name:"Fox",      image:"https://www.thetoyshop.com/medias/Fabian-Fox-digital-game-piece.png?context=bWFzdGVyfHJvb3R8NzMxMnxpbWFnZS9wbmd8YURsbEwyaGtNaTh4TWpnNU1EVTBOVGcwT0RNMU1DOUdZV0pwWVc0Z1JtOTRJR1JwWjJsMFlXd2daMkZ0WlNCd2FXVmpaUzV3Ym1jfDhhNDc3M2JhYjk3NjU0NDhhMmU0ZDUyZDcxZDAzN2Y0ZWZlMmYwMGJjMDNkNGYzNjVkYzQ0OWY2Yzc0Y2RhZjc" },
+    hedgehog: { name:"Hedgehog", image:"https://www.thetoyshop.com/medias/Sledgehog-digital-game-piece-B.png?context=bWFzdGVyfHJvb3R8MTE2ODB8aW1hZ2UvcG5nfGFESmhMMmhrTVM4eE1qZzVORFk0TkRrM01UQXpPQzlUYkdWa1oyVm9iMmNnWkdsbmFYUmhiQ0JuWVcxbElIQnBaV05sSUVJdWNHNW58MDJkZWU4OThhZjQzYTQ2NTEyMTgwZGFiYmRjOWNhMGQ1OTVkN2ViMTA5ZjUxMmVmNjdlMWY3MTBmNGYyZjk3Yw" },
+    robin:    { name:"Robin",    image:"https://www.thetoyshop.com/medias/Robin-digital-game-piece.png?context=bWFzdGVyfHJvb3R8OTQ1NXxpbWFnZS9wbmd8YURVMEwyZzNZUzh4TWpnNU1EVTBOak13TnpFd01pOVNiMkpwYmlCa2FXZHBkR0ZzSUdkaGJXVWdjR2xsWTJVdWNHNW58NDM4ZjA1YTM3YjNkZWVmZGI4N2ZhYzk4MWE2ZmMzYzk5OWU0MDEzNjg0MzhjMjIyZDFiM2M1MmNiNDk5NzU2ZQ" },
+    otter:    { name:"Otter",    image:"https://www.thetoyshop.com/medias/Oakley-digital-circle-game-piece.png?context=bWFzdGVyfHJvb3R8MTIzNDJ8aW1hZ2UvcG5nfGFEa3pMMmczT1M4eE1qZzVNRFUwTmpNM01qWXpPQzlQWVd0c1pYa2daR2xuYVhSaGJDQmphWEpqYkdVZ1oyRnRaU0J3YVdWalpTNXdibWN8M2U0NzlmMTI4M2ZmMzU0YmFmYTQyNzJlNGMyMzZlN2QyNzE5NGIyYzE4OWI5YTA2NmU2MjJkNzViOWRmNmYwZg" },
+    sheep:    { name:"Sheep",    image:"https://www.thetoyshop.com/medias/Lottie-Lamb-digital-game-piece.png?context=bWFzdGVyfHJvb3R8MTIxMzd8aW1hZ2UvcG5nfGFEazBMMmczTmk4eE1qZzVNRFUwTmpRek9ERTNOQzlNYjNSMGFXVWdUR0Z0WWlCa2FXZHBkR0ZzSUdkaGJXVWdjR2xsWTJVdWNHNW58ZGJjNDFhYTFiN2FkNzNjODdkZDFmMWEzMDk2MTI3NjU2Nzc3Zjg5NmUwZWFhNjRlOWIzMzg5Yzg5MmZmNWY4ZA" },
+    bunny:    { name:"Bunny",    image:"https://www.thetoyshop.com/medias/Bella-Bunny-digital-game-piece.png?context=bWFzdGVyfHJvb3R8ODE0NHxpbWFnZS9wbmd8YURnMEwyZzNNeTh4TWpnNU1EVTBOalV3TXpjeE1DOUNaV3hzWVNCQ2RXNXVlU0JrYVdkcGRHRnNJR2RoYldVZ2NHbGxZMlV1Y0c1bnw5M2U3YTg3N2U1MmFiM2VkOGExY2FmYWFiMDliYjNhZGRiNjQ5MWFjMzZlMzFiYWRmZjZkZTYwYmNhNjYzZDdl" }
+  };
+
+  /* Audio Context for Piece Hop Movement Sound */
+  var audioCtx = null;
+  function getAudioContext() {
+    if (!audioCtx) {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playPieceHopSound() {
+    try {
+        var ctx = getAudioContext();
+        if (!ctx) return;
+
+        var now = ctx.currentTime;
+
+        var buffer = ctx.createBuffer(
+            1,
+            Math.floor(ctx.sampleRate * 0.035),
+            ctx.sampleRate
+        );
+
+        var data = buffer.getChannelData(0);
+
+        for (var i = 0; i < data.length; i++) {
+            var fade = Math.pow(1 - i / data.length, 3);
+            data[i] = (Math.random() * 2 - 1) * fade;
+        }
+
+        var click = ctx.createBufferSource();
+        var clickFilter = ctx.createBiquadFilter();
+        var clickGain = ctx.createGain();
+
+        click.buffer = buffer;
+        clickFilter.type = "bandpass";
+        clickFilter.frequency.value = 1700;
+        clickFilter.Q.value = 1.2;
+
+        clickGain.gain.setValueAtTime(0.13, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        click.connect(clickFilter);
+        clickFilter.connect(clickGain);
+        clickGain.connect(ctx.destination);
+
+        click.start(now);
+
+        var snowBuffer = ctx.createBuffer(
+            1,
+            Math.floor(ctx.sampleRate * 0.09),
+            ctx.sampleRate
+        );
+
+        var snowData = snowBuffer.getChannelData(0);
+
+        for (var j = 0; j < snowData.length; j++) {
+            var progress = j / snowData.length;
+            var envelope = Math.sin(progress * Math.PI);
+            snowData[j] = (Math.random() * 2 - 1) * envelope;
+        }
+
+        var snow = ctx.createBufferSource();
+        var snowFilter = ctx.createBiquadFilter();
+        var snowGain = ctx.createGain();
+
+        snow.buffer = snowBuffer;
+        snowFilter.type = "lowpass";
+        snowFilter.frequency.value = 650;
+        snowFilter.Q.value = 0.5;
+
+        snowGain.gain.setValueAtTime(0.001, now);
+        snowGain.gain.linearRampToValueAtTime(0.045, now + 0.035);
+        snowGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        snow.connect(snowFilter);
+        snowFilter.connect(snowGain);
+        snowGain.connect(ctx.destination);
+
+        snow.start(now + 0.015);
+
+    } catch(e) {}
+  }
+
+  function playDiceRollSound() {
+    try {
+      var ctx = getAudioContext();
+      if (!ctx) return;
+
+      var now = ctx.currentTime;
+
+      var rattleTimes = [0.0, 0.08, 0.16, 0.25, 0.35, 0.46, 0.58];
+
+      rattleTimes.forEach(function(offset, index) {
+        var startTime = now + offset;
+        var duration = 0.04 - (index * 0.002);
+        if (duration < 0.02) duration = 0.02;
+
+        var buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+        var data = buffer.getChannelData(0);
+
+        for (var i = 0; i < data.length; i++) {
+          var fade = Math.pow(1 - i / data.length, 2);
+          data[i] = (Math.random() * 2 - 1) * fade;
+        }
+
+        var source = ctx.createBufferSource();
+        var filter = ctx.createBiquadFilter();
+        var gain = ctx.createGain();
+
+        source.buffer = buffer;
+        filter.type = "bandpass";
+        filter.frequency.value = 1200 + (index % 2 === 0 ? 300 : -200);
+        filter.Q.value = 1.5;
+
+        var vol = (0.15 - (index * 0.015));
+        gain.gain.setValueAtTime(vol, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        source.start(startTime);
+      });
+
+    } catch (e) {}
+  }
+
+  function characterImageHTML(charKey, extraClass) {
+    var character = CHARACTERS[charKey];
+
+    if (!character) return "";
+
+    return '<img class="boardgame-character-image' +
+      (extraClass ? ' ' + extraClass : '') +
+      '" src="' + character.image +
+      '" alt="' + character.name +
+      '" draggable="false">';
+  }
+
+  var WISDOM_CARDS = [
+    {
+      question: "What part of a plant usually absorbs water from the soil?",
+      answer: "The roots",
+      acceptedAnswers: ["roots", "root", "the root", "the roots"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "How many legs does a spider have?",
+      answer: "8",
+      acceptedAnswers: ["8", "eight"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What do bees make from nectar?",
+      answer: "Honey",
+      acceptedAnswers: ["honey", "hunny"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What is a badger's underground home called?",
+      answer: "A sett",
+      acceptedAnswers: ["sett", "a sett"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "Which animal has a bushy tail & builds a drey in trees?",
+      answer: "A squirrel",
+      acceptedAnswers: ["squirrel", "a squirel"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What do frogs catch with their long sticky tongues?",
+      answer: "Insects",
+      acceptedAnswers: ["insects", "a fly", "fly", "flies", "insect"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What animal leaves a trail of slime behind it?",
+      answer: "A slug or snail",
+      acceptedAnswers: ["slug", "a slug", "snail", "a snail", "slugs", "snails", "slug or snail", "slugs or snails", "slugs and snails", "slug and snail", "slugs & snails", "slug & snail"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What's a female fox called?",
+      answer: "A vixen",
+      acceptedAnswers: ["a vixen", "vixen", "an vixen", "vixens"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What grows from an acorn?",
+      answer: "An oak tree",
+      acceptedAnswers: ["oak tree", "an oak tree", "a oak tree", "oak"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What do hedgehogs do during the winter?",
+      answer: "Hibernate",
+      acceptedAnswers: ["hibernate", "hibernation"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What is a baby deer called?",
+      answer: "A fawn",
+      acceptedAnswers: ["fawn", "a fawn"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What is a group of wolves called?",
+      answer: "A pack",
+      acceptedAnswers: ["pack", "a pack"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "Which British woodland animal has a bushy tail and loves nuts?",
+      answer: "A squirrel",
+      acceptedAnswers: ["squirrel", "a squirrel"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What is the name for a fox's home?",
+      answer: "A den",
+      acceptedAnswers: ["den", "a den"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "What colour are holly berries?",
+      answer: "Red",
+      acceptedAnswers: ["red"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    },
+    {
+      question: "Which British woodland animal is known for having black and white stripes?",
+      answer: "A badger",
+      acceptedAnswers: ["badger", "a badger"],
+      action: "Move 1 space",
+      fx: { type: "move", n: 1 }
+    }
+  ];
+
+  var WIS = { t:"Pick up a Woodland Wisdom card", fx:{type:"wisdom"} };
+
+  function wis(stage, x, y) {
+    return { stage: stage, x: x, y: y, t: WIS.t, fx: WIS.fx };
+  }
+
+  var MAIN = [
+    /* STAGE 0: MOONLIT WOODS */
+    { stage: 0, x: 12.0, y: 11.5, kind:"start", t:"START", a:"" },
+    { stage: 0, x: 26.5, y: 6.3, t:"You see your friend Robin", a:"Move to Robin's Roost", fx:{type:"goto",to:"roost"} },
+    { stage: 0, x: 40.5, y: 9.3, t:"Pull a silly face to", a:"Move 1 space", fx:{type:"move",n:1}, isAction: true, botText: "The computer is pulling a silly face!" },
+    { stage: 0, x: 48.0, y: 16.8, kind:"landmark", id:"roost", t:"Robin's Roost" },
+    { stage: 0, x: 38.0, y: 25.2, t:"" },
+    { stage: 0, x: 25.5, y: 24.0, t:"Do an impression of a bird to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is doing a bird impression!" },
+    { stage: 0, x: 14.5, y: 29.4, t:"You found a present", a:"Move 1 space", fx:{type:"move",n:1} },
+    { stage: 0, x: 12.2, y: 38.4, t:"" },
+    { stage: 0, x: 28.5, y: 41.4, t:"You got distracted by snacks", a:"Miss a turn", fx:{type:"miss"} },
+    { stage: 0, x: 44.0, y: 35.0, t:"" },
+    { stage: 0, x: 55.0, y: 32.4, t:"You tripped over", a:"Move back 1 space", fx:{type:"move",n:-1} },
+    { stage: 0, x: 68.0, y: 32.0, t:"" },
+    { stage: 0, x: 81.0, y: 33.6, t:"Wiggle like a jelly to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is wiggling like a jelly!" },
+    { stage: 0, x: 88.5, y: 42.6, t:"", a:"Swap places with another player", fx:{type:"swap"} },
+    { stage: 0, x: 74.0, y: 45.6, t:"" },
+    { stage: 0, x: 67.5, y: 52.8, t:"You took a wrong turn", a:"Go back to Robin's Roost", fx:{type:"goto",to:"roost"} },
+    { stage: 0, x: 51.5, y: 49.8, t:"" },
+    { stage: 0, x: 42.5, y: 54.0, t:"You find a trail of acorns", a:"Move to Squirrel Birch", fx:{type:"goto",to:"birch"} },
+    { stage: 0, x: 26.5, y: 53.4, t:"" },
+    { stage: 0, x: 17.5, y: 63.0, t:"You found a present", a:"Move 1 space", fx:{type:"move",n:1} },
+    { stage: 0, x: 24.5, y: 72.0, t:"" },
+    { stage: 0, x: 28.5, y: 78.6, kind:"landmark", id:"birch", t:"Squirrel Birch" },
+    { stage: 0, x: 42.0, y: 82.5, t:"" },
+    { stage: 0, x: 50.0, y: 79.2, t:"Do 3 star jumps to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is doing star jumps!" },
+    { stage: 0, x: 58.5, y: 72.6, t:"You dropped a present", a:"Move back 3 spaces", fx:{type:"move",n:-3} },
+    { stage: 0, x: 70.0, y: 70.6, t:"" },
+
+    /* STAGE 1: UNDER THE BURROWS - MAIN ROUTE */
+    { stage: 1, x: -6.0, y: 74.0, kind:"landmark", id:"foxhole", t:"Fabian's Foxhole" },
+    { stage: 1, x: 10.0, y: 83.0, t:"" },
+    wis(1, 26.5, 91.7),
+    { stage: 1, x: 32.5, y: 84.0, t:"" },
+    { stage: 1, x: 35.1, y: 73.7, id:"lost", t:"You get lost & take the left tunnel", a:"Take the left tunnel", fx:{type:"leftTunnel"} },
+    { stage: 1, x: 36.6, y: 63.4, t:"You visit your friend Bella", a:"Move to Bella's Burrow", fx:{type:"goto",to:"bella"} },
+    wis(1, 37.6, 54.8),
+    { stage: 1, x: 40.0, y: 46.1, t:"" },
+    { stage: 1, x: 39.4, y: 36.4, id:"nap", t:"You need a nap", a:"Move back to Fabian's Foxhole", fx:{type:"goto",to:"foxhole"} },
+    { stage: 1, x: 43.1, y: 28.5, t:"You found a present", a:"Move 1 space", fx:{type:"move",n:1} },
+    { stage: 1, x: 44.3, y: 18.8, kind:"landmark", id:"bella", t:"Bella's Burrow" },
+    wis(1, 51.1, 9.2),
+    { stage: 1, x: 65.3, y: 9.6, t:"" },
+    { stage: 1, x: 76.0, y: 11.8, t:"Do a dance move to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is doing a dance move!" },
+    { stage: 1, x: 85.0, y: 19.3, t:"", a:"Choose any player to move back 2 spaces", fx:{type:"chooseBack",n:2} },
+    { stage: 1, x: 81.9, y: 27.2, t:"" },
+    wis(1, 76.7, 35.1),
+    { stage: 1, x: 69.5, y: 41.5, t:"" },
+    { stage: 1, x: 62.8, y: 48.2, t:"You forgot the presents", a:"Move back to Bella's Burrow", fx:{type:"goto",to:"bella"} },
+    wis(1, 74.8, 54.2),
+    { stage: 1, x: 82.5, y: 61.0, t:"" },
+    { stage: 1, x: 76.4, y: 67.5, t:"You found a present", a:"Move 1 space", fx:{type:"move",n:1} },
+    { stage: 1, x: 63.4, y: 71.0, t:"" },
+    wis(1, 55.4, 77.6),
+    { stage: 1, x: 64.0, y: 83.2, t:"" },
+    { stage: 1, x: 85.6, y: 82.0, kind:"landmark", id:"otter", t:"Well done! You found", a:"Oakley's Otter Den" },
+    { stage: 2, x: 3, y: 82, t:"" },
+
+    /* STAGE 2: SNOWY HILLS */
+    { stage: 2, x: 25.9, y: 82.5, t:"" },
+    { stage: 2, x: 38.8, y: 87.7, t:"You found a present", a:"Move 1 space", fx:{type:"move",n:1} },
+    { stage: 2, x: 53.0, y: 89.0, t:"" },
+    { stage: 2, x: 66.8, y: 88.6, t:"Run on the spot to", a:"Move to Sledgehog Hill", fx:{type:"goto",to:"sledge"}, isAction: true, botText: "The computer is running on the spot!" },
+    { stage: 2, x: 80.0, y: 86.0, t:"Oops, you slipped", a:"Move back 4 spaces", fx:{type:"move",n:-4} },
+    { stage: 2, x: 85.6, y: 76.3, t:"" },
+    { stage: 2, x: 83.1, y: 68.4, t:"Do an impression of Santa to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is doing a Santa impression!" },
+    { stage: 2, x: 72.0, y: 62.3, kind:"landmark", id:"sledge", t:"Sledgehog Hill" },
+    { stage: 2, x: 57.3, y: 60.5, t:"" },
+    { stage: 2, x: 44.3, y: 58.8, t:"Pull a silly face to", a:"Move forward 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is pulling a silly face!" },
+    { stage: 2, x: 30.5, y: 58.8, t:"", a:"Swap places with another player", fx:{type:"swap"} },
+    { stage: 2, x: 18.5, y: 57.0, t:"" },
+    { stage: 2, x: 14.8, y: 46.5, t:"You took a wrong turn", a:"Move back 1 space", fx:{type:"move",n:-1} },
+    { stage: 2, x: 29.3, y: 43.4, t:"You found a present", a:"Move 1 space", fx:{type:"move",n:1} },
+    { stage: 2, x: 41.9, y: 43.0, t:"" },
+    { stage: 2, x: 55.7, y: 43.4, t:"Do an impression of a sheep to", a:"Move to the Lamb Shed", fx:{type:"goto",to:"lamb"}, isAction: true, botText: "The computer is doing a sheep impression!" },
+    { stage: 2, x: 69.3, y: 42.8, t:"You got stuck in the snow", a:"Miss a turn", fx:{type:"miss"} },
+    { stage: 2, x: 74.5, y: 33.8, t:"" },
+    { stage: 2, x: 63.7, y: 28.1, t:"Pat your head & rub your tummy to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is rubbing its belly and patting its head!" },
+    { stage: 2, x: 49.9, y: 26.8, t:"A reindeer gives you a lift", a:"Move 2 spaces", fx:{type:"move",n:2} },
+    { stage: 2, x: 37.6, y: 25.9, t:"" },
+    { stage: 2, x: 34.8, y: 16.2, kind:"landmark", id:"lamb", t:"The Lamb Shed" },
+    { stage: 2, x: 46.5, y: 10.5, t:"You took a wrong turn", a:"Move back 5 spaces", fx:{type:"move",n:-5} },
+    { stage: 2, x: 58.5, y: 7.9, t:"" },
+    { stage: 2, x: 73.3, y: 11.4, kind:"finish", id:"cottage", t:"Well done! You found", a:"Santa's Cottage" }
+  ];
+
+  /* LEFT TUNNEL */
+  var LEFT = [
+    wis(1, 15.4, 65.8),
+    { stage: 1, x: 12.8, y: 58.0, t:"" },
+    { stage: 1, x: 14.2, y: 51.3, t:"You get scared", a:"Move back 3 spaces", fx:{type:"move",n:-3} },
+    { stage: 1, x: 14.2, y: 43.4, t:"Hop on one leg to", a:"Move 2 spaces", fx:{type:"move",n:2}, isAction: true, botText: "The computer is hopping on one leg!" },
+    { stage: 1, x: 16.0, y: 35.0, t:"" }
+  ];
+
+  var SPACES = MAIN.concat(LEFT);
+  var LANDMARK = {};
+
+  SPACES.forEach(function(s, idx) {
+    s.index = idx;
+    if (s.id) LANDMARK[s.id] = idx;
+  });
+
+  var LAST_INDEX = MAIN.length - 1;
+  var LEFT_START = MAIN.length;
+  var LEFT_END = SPACES.length - 1;
+
+  var players = [];
+  var turn = 0;
+  var busy = false;
+  var playerCount = 2;
+  var deck = [];
+  var botMode = false;
+  var botTurnTimer = null;
+  var onlineMode = false;
+  var onlineRoomId = null;
+  var onlinePin = null;
+  var onlineRoomName = "";
+  var onlineUid = null;
+  var onlineKnownHostUid = null;
+  var onlineIsHost = false;
+  var onlineRoomRef = null;
+  var onlineRoomListener = null;
+  var onlineCommandListener = null;
+  var onlineApplyingState = false;
+  var onlineConnectionRef = null;
+  var onlineMemberIds = {};
+  var onlineLastState = "";
+  var onlineLastFollowKey = "";
+  var onlineLastDiceRollId = "";
+  var onlineDiceRoll = null;
+  var onlineCommandBusy = false;
+  var onlineDisconnectTimers = {};
+
+  function $(id) {
+    return gameRoot.querySelector("#boardgame-" + id);
+  }
+
+  var scroller = $("scroller");
+
+  function scrollGameToTop() {
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+
+    setTimeout(function() {
+      var header = document.querySelector(".js-mainHeader");
+      var headerHeight = header ? header.getBoundingClientRect().height : 0;
+      var gameTop = gameRoot.getBoundingClientRect().top + window.pageYOffset;
+      var targetTop = Math.max(0, gameTop - headerHeight - 80);
+
+      window.scrollTo({
+        top: targetTop,
+        behavior: "smooth"
+      });
+
+      setTimeout(function() {
+        var updatedHeader = document.querySelector(".js-mainHeader");
+        var updatedHeaderHeight = updatedHeader ? updatedHeader.getBoundingClientRect().height : 0;
+        var updatedGameTop = gameRoot.getBoundingClientRect().top + window.pageYOffset;
+
+        window.scrollTo({
+          top: Math.max(0, updatedGameTop - updatedHeaderHeight - 80),
+          behavior: "smooth"
+        });
+      }, 500);
+
+    }, 300);
+  }
+
+  function updateGameHeight() {
+    var header = document.querySelector(".js-mainHeader");
+    var headerHeight = header ? header.getBoundingClientRect().height : 0;
+
+    gameRoot.style.setProperty(
+      "--site-header-height",
+      headerHeight + "px"
+    );
+  }
+
+  updateGameHeight();
+
+  window.addEventListener("resize", updateGameHeight);
+  window.addEventListener("orientationchange", updateGameHeight);
+
+  if (window.ResizeObserver) {
+    var header = document.querySelector(".js-mainHeader");
+    if (header) {
+      var headerObserver = new ResizeObserver(function() {
+        updateGameHeight();
+      });
+      headerObserver.observe(header);
+    }
+  }
+
+  function nextPos(pl) {
+    var p = pl.pos;
+
+    if (p === LANDMARK.lost && pl.left) return LEFT_START;
+    if (p === LEFT_END) return LANDMARK.nap;
+
+    return p + 1;
+  }
+
+  function prevPos(pl) {
+    var p = pl.pos;
+    if (p === LEFT_START) return LANDMARK.lost;
+    return p - 1;
+  }
+
+  function initSetup() {
+    var countBtns = $("count-btns");
+    var modeBtns = $("mode-btns");
+
+    countBtns.innerHTML = "";
+
+    [2, 3, 4, 5, 6].forEach(function(n) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = n;
+
+      if (n === playerCount) btn.className = "boardgame-selected";
+
+      btn.onclick = function() {
+        playerCount = n;
+
+        Array.prototype.forEach.call(countBtns.children, function(b) {
+          b.className = "";
+        });
+
+        btn.className = "boardgame-selected";
+        renderPlayerInputs();
+      };
+
+      countBtns.appendChild(btn);
+    });
+
+    Array.prototype.forEach.call(modeBtns.children, function(btn) {
+      btn.onclick = function() {
+        var selectedMode = btn.getAttribute("data-mode");
+        botMode = selectedMode === "computer";
+        onlineMode = selectedMode === "online";
+        var onlinePanel = $("online-panel");
+        if (onlinePanel) onlinePanel.classList.toggle("boardgame-online-active", onlineMode);
+        $("start-btn").style.display = onlineMode ? "none" : "";
+
+        Array.prototype.forEach.call(modeBtns.children, function(b) {
+          b.classList.remove("boardgame-selected");
+        });
+        btn.classList.add("boardgame-selected");
+
+        countBtns.style.display = (botMode || onlineMode) ? "none" : "flex";
+        $("player-instruction").textContent = (botMode || onlineMode)
+          ? "Choose your character:"
+          : "Select the number of players:";
+
+        renderPlayerInputs();
+      };
+    });
+
+    countBtns.style.display = "flex";
+    var onlinePanel = $("online-panel");
+    if (onlinePanel) onlinePanel.classList.remove("boardgame-online-active");
+    renderPlayerInputs();
+  }
+
+  function renderPlayerInputs() {
+    var container = $("prows");
+    container.innerHTML = "";
+
+    var availableChars = Object.keys(CHARACTERS);
+    var setupCount = (botMode || onlineMode) ? 1 : playerCount;
+
+    for (var i = 0; i < setupCount; i++) {
+      var charKey = availableChars[i % availableChars.length];
+      var defaultName = "Player " + (i + 1);
+
+      var row = document.createElement("div");
+      row.className = "boardgame-player-row";
+      row.id = "boardgame-prow-" + i;
+      row.dataset.char = charKey;
+
+      var input = document.createElement("input");
+      input.type = "text";
+      input.value = defaultName;
+      input.placeholder = "Player Name";
+      input.id = "boardgame-pname-" + i;
+
+      var charsDiv = document.createElement("div");
+      charsDiv.className = "boardgame-character-picker";
+      charsDiv.id = "boardgame-pchars-" + i;
+
+      row.appendChild(input);
+      row.appendChild(charsDiv);
+      container.appendChild(row);
+    }
+
+    updateCharPickers();
+  }
+
+  function updateCharPickers() {
+    var selectedChars = [];
+    var setupCount = (botMode || onlineMode) ? 1 : playerCount;
+
+    for (var i = 0; i < setupCount; i++) {
+      var row = $("prow-" + i);
+      if (row) selectedChars.push(row.dataset.char);
+    }
+
+    for (var j = 0; j < setupCount; j++) {
+      var charsDiv = $("pchars-" + j);
+      if (!charsDiv) continue;
+
+      charsDiv.innerHTML = "";
+      var curChar = $("prow-" + j).dataset.char;
+
+      Object.keys(CHARACTERS).forEach(function(key) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = characterImageHTML(key);
+        btn.title = CHARACTERS[key].name;
+        btn.setAttribute("aria-label", CHARACTERS[key].name);
+
+        if (key === curChar) {
+          btn.className = "boardgame-selected";
+        } else if (selectedChars.indexOf(key) !== -1) {
+          btn.disabled = true;
+        }
+
+        btn.onclick = (function(pIdx, cKey) {
+          return function() {
+            $("prow-" + pIdx).dataset.char = cKey;
+            updateCharPickers();
+          };
+        })(j, key);
+
+        charsDiv.appendChild(btn);
+      });
+    }
+  }
+
+  $("start-btn").onclick = function() {
+    if (onlineMode) {
+      setOnlineStatus("Create or join a room first. The room host starts the adventure when everyone has joined.");
+      return;
+    }
+    players = [];
+
+    var usedColors = ["#f5b942", "#e05a47", "#4fc38a", "#5aa9ff", "#c77dff", "#ff8ccf"];
+    var humanCount = botMode ? 1 : playerCount;
+
+    for (var i = 0; i < humanCount; i++) {
+      var name = $("pname-" + i).value.trim() || ("Player " + (i + 1));
+      var charKey = $("prow-" + i).dataset.char;
+
+      players.push({
+        id: i,
+        name: name,
+        char: charKey,
+        color: usedColors[i % usedColors.length],
+        pos: 0,
+        miss: false,
+        left: false,
+        isBot: false
+      });
+    }
+
+    if (botMode) {
+      var availableChars = Object.keys(CHARACTERS);
+      var botChar = availableChars[0];
+
+      for (var c = 0; c < availableChars.length; c++) {
+        var alreadyUsed = false;
+
+        for (var pIdx = 0; pIdx < players.length; pIdx++) {
+          if (players[pIdx].char === availableChars[c]) {
+            alreadyUsed = true;
+            break;
+          }
+        }
+
+        if (!alreadyUsed) {
+          botChar = availableChars[c];
+          break;
+        }
+      }
+
+      players.push({
+        id: 1,
+        name: "Computer",
+        char: botChar,
+        color: usedColors[1],
+        pos: 0,
+        miss: false,
+        left: false,
+        isBot: true
+      });
+    }
+
+    $("setup").classList.remove("boardgame-visible");
+
+    turn = 0;
+    busy = false;
+    boardgameGameOver = false;
+
+    if (botTurnTimer) {
+      clearTimeout(botTurnTimer);
+      botTurnTimer = null;
+    }
+
+    renderBoardSpaces();
+    renderHud();
+    placeTokens(true);
+
+    setTimeout(function() {
+      scrollToPlayer(0);
+      scheduleBotTurn();
+    }, 300);
+  };
+
+  function setOnlineStatus(message) {
+    var el = $("online-status");
+    if (el) el.textContent = message;
+  }
+
+  function onlinePlayerDetails() {
+    var nameInput = $("pname-0");
+    var row = $("prow-0");
+    var name = nameInput && nameInput.value ? nameInput.value.trim() : "";
+    return {
+      name: (name || "Player").substring(0, 24),
+      character: row ? row.dataset.char : "fox"
+    };
+  }
+
+  function isOnlineLocalTurn() {
+    var current = players[turn];
+    return !onlineMode || !onlineRoomId || !!(current && (current.controllerUid || current.uid) === onlineUid);
+  }
+
+  function rejectOnlineOutOfTurnAction() {
+    if (isOnlineLocalTurn()) return false;
+    toast("It's not your turn.");
+    return true;
+  }
+
+  function firebaseReady() {
+    return new Promise(function(resolve, reject) {
+      var tries = 0;
+      function check() {
+        if (window._FB && window._FB.signIn) {
+          window._FB.signIn().then(resolve).catch(reject);
+        } else if (window._FB_ERROR) {
+          reject(window._FB_ERROR);
+        } else if (++tries > 80) {
+          reject(new Error("Firebase did not initialise. Check the Firebase configuration and network connection."));
+        } else setTimeout(check, 100);
+      }
+      check();
+    });
+  }
+
+  function randomRoomPin() {
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function registerPresence(uid) {
+    var FB = window._FB;
+    var memberRef = FB.ref(FB.db, "rooms/" + onlineRoomId + "/members/" + uid);
+    onlineConnectionRef = FB.ref(FB.db, "rooms/" + onlineRoomId + "/members/" + uid + "/connections/" + FB.push(FB.ref(FB.db, "rooms/" + onlineRoomId + "/members/" + uid + "/connections")).key);
+    FB.onValue(FB.ref(FB.db, ".info/connected"), function(snapshot) {
+      if (snapshot.val() === true) {
+        FB.onDisconnect(onlineConnectionRef).remove().then(function() {
+          FB.set(onlineConnectionRef, true).catch(function(e) { setOnlineStatus("Connection presence error: " + e.message); });
+        });
+      }
+    });
+    return memberRef;
+  }
+
+  function getOnlineInviteUrl() {
+    var url = window.location.href.split("#")[0];
+    url = url.replace(/([?&])room=\d{6}/, "$1");
+    url = url.replace(/[?&]$/, "");
+
+    return url + (url.indexOf("?") === -1 ? "?" : "&") + "room=" + onlinePin;
+  }
+
+  function getOnlineInviteText() {
+    var url = getOnlineInviteUrl();
+
+    return "🎄 You're invited to play Fabian's Festive Adventure!\n\n" +
+      "Join my Festive adventure and let's help Santa find his toys!\n\n" +
+      "Room: " + onlineRoomName + "\n" +
+      "Room PIN: " + onlinePin + "\n\n" +
+      "Click here to join:\n" + url;
+  }
+
+  function showOnlineShareOptions() {
+    var sharePanel = $("online-share");
+
+    if (sharePanel && onlinePin) {
+      sharePanel.hidden = false;
+    }
+  }
+
+  function copyOnlineInvite() {
+    var inviteText = getOnlineInviteText();
+
+    function fallbackCopy() {
+      var textarea = document.createElement("textarea");
+
+      textarea.value = inviteText;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      var copied = false;
+
+      try {
+        copied = document.execCommand("copy");
+      } catch (e) {}
+
+      document.body.removeChild(textarea);
+
+      if (copied) {
+        setOnlineStatus("Invitation copied! Send it to your friends.");
+      } else {
+        window.prompt("Copy your invitation:", inviteText);
+      }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inviteText).then(function() {
+        setOnlineStatus("Invitation copied! Send it to your friends.");
+      }).catch(function() {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function shareOnlineInvite() {
+    var inviteUrl = getOnlineInviteUrl();
+
+    if (navigator.share) {
+      navigator.share({
+        title: "Fabian's Adventure",
+        text: "Join my Fabian's Festive Adventure!",
+        url: inviteUrl
+      }).catch(function(error) {
+        if (error.name !== "AbortError") {
+          copyOnlineInvite();
+        }
+      });
+    } else {
+      copyOnlineInvite();
+    }
+  }
+
+  function shareOnlineWhatsApp() {
+    var url = "https://wa.me/?text=" + encodeURIComponent(getOnlineInviteText());
+    window.open(url, "_blank");
+  }
+
+  function shareOnlineFacebook() {
+    var url = "https://www.facebook.com/sharer/sharer.php?u=" +
+      encodeURIComponent(getOnlineInviteUrl());
+    window.open(url, "_blank");
+  }
+
+  function createOnlineRoom() {
+    if (!onlineMode) return;
+    setOnlineStatus("Connecting to Firebase...");
+    firebaseReady().then(function(user) {
+      var FB = window._FB;
+      onlineUid = user.uid;
+      var details = onlinePlayerDetails();
+      onlineRoomName = String($("online-name").value || "").trim().substring(0, 32) || "Fabian's Festive Adventure";
+      var attempts = 0;
+      function reservePin() {
+        if (++attempts > 8) throw new Error("Couldn't find an available room PIN. Please try again.");
+        var pin = randomRoomPin();
+        return FB.get(FB.ref(FB.db, "roomCodes/" + pin)).then(function(existing) {
+          if (existing.exists()) return reservePin();
+          var roomRef = FB.push(FB.ref(FB.db, "rooms"));
+          onlineRoomId = roomRef.key;
+          onlinePin = pin;
+          var now = Date.now();
+          var room = {
+            hostUid: onlineUid,
+            createdAt: now,
+            lastActive: now,
+            status: "lobby",
+            roomName: onlineRoomName,
+            members: {},
+            gameState: null,
+            commands: {}
+          };
+          room.members[onlineUid] = { name: details.name, character: details.character, joinedAt: now, connections: {} };
+          return FB.set(roomRef, room).then(function() {
+            return FB.set(FB.ref(FB.db, "roomCodes/" + pin), { roomId: onlineRoomId, createdBy: onlineUid, roomName: onlineRoomName });
+          }).then(function() {
+            onlineIsHost = true;
+            registerPresence(onlineUid);
+            $("online-pin").hidden = false;
+            $("online-pin").textContent = onlineRoomName + " · ROOM PIN: " + pin;
+            $("create-room").disabled = true;
+            showOnlineShareOptions();
+            $("join-room").disabled = true;
+            $("online-start").style.display = "block";
+            setOnlineStatus("Room '" + onlineRoomName + "' created. Share PIN " + pin + " with the other players.");
+            subscribeOnlineRoom();
+          });
+        });
+      }
+      return reservePin();
+    }).catch(function(error) { setOnlineStatus("Unable to create room: " + error.message); });
+  }
+
+  function joinOnlineRoom() {
+    if (!onlineMode) return;
+    var pin = String($("online-pin-input").value || "").replace(/\D/g, "").substring(0, 6);
+    if (!/^\d{6}$/.test(pin)) { setOnlineStatus("Enter the six-digit room PIN."); return; }
+    setOnlineStatus("Finding room...");
+    firebaseReady().then(function(user) {
+      var FB = window._FB;
+      onlineUid = user.uid;
+      return FB.get(FB.ref(FB.db, "roomCodes/" + pin)).then(function(codeSnap) {
+        if (!codeSnap.exists()) throw new Error("That room PIN wasn't found. Check the number with the host.");
+        onlineRoomId = codeSnap.val().roomId;
+        onlinePin = pin;
+        var roomRef = FB.ref(FB.db, "rooms/" + onlineRoomId);
+        function finishJoin(room, isRejoin) {
+          onlineIsHost = room.hostUid === onlineUid;
+          onlineRoomName = room.roomName || codeSnap.val().roomName || "Fabian's Festive Adventure";
+          registerPresence(onlineUid);
+          $("create-room").disabled = true;
+          $("join-room").disabled = true;
+          $("online-pin").hidden = false;
+          $("online-pin").textContent = onlineRoomName + " · ROOM PIN: " + pin;
+          setOnlineStatus(isRejoin ? "Reconnected to '" + onlineRoomName + "'." : "Joined '" + onlineRoomName + "'. Waiting for the host to start the adventure...");
+          subscribeOnlineRoom();
+        }
+        return FB.get(roomRef).then(function(roomSnap) {
+          if (!roomSnap.exists()) throw new Error("This room has expired or has been closed.");
+          var room = roomSnap.val();
+          var hasConnectedPlayers = Object.keys(room.members || {}).some(function(memberUid) {
+            var memberConnections = room.members[memberUid].connections || {};
+            return Object.keys(memberConnections).length > 0;
+          });
+          if (!hasConnectedPlayers && room.lastActive && Date.now() - room.lastActive > 86400000) {
+            return Promise.all([
+              FB.remove(roomRef),
+              FB.remove(FB.ref(FB.db, "roomCodes/" + pin))
+            ]).then(function() { throw new Error("This room expired after 24 hours of inactivity and has been cleaned up."); });
+          }
+          if (room.members && room.members[onlineUid]) {
+            finishJoin(room, true);
+            return;
+          }
+          if (room.status !== "lobby") throw new Error("This adventure has already started. Only a player reconnecting to their existing seat can rejoin.");
+          if (Object.keys(room.members || {}).length >= 6) throw new Error("This room is full (maximum 6 players).");
+          var details = onlinePlayerDetails();
+          var member = { name: details.name, character: details.character, joinedAt: Date.now(), connections: {} };
+          return FB.set(FB.ref(FB.db, "rooms/" + onlineRoomId + "/members/" + onlineUid), member).then(function() {
+            finishJoin(room, false);
+          });
+        }).catch(function(error) {
+          if (String(error.message || "").toLowerCase().indexOf("permission") === -1) throw error;
+          var details = onlinePlayerDetails();
+          var member = { name: details.name, character: details.character, joinedAt: Date.now(), connections: {} };
+          return FB.set(FB.ref(FB.db, "rooms/" + onlineRoomId + "/members/" + onlineUid), member).then(function() {
+            return FB.get(roomRef);
+          }).then(function(roomSnap) {
+            if (!roomSnap.exists()) throw new Error("This room has expired or has been closed.");
+            var room = roomSnap.val();
+            if (room.status !== "lobby") throw new Error("This adventure has already started.");
+            if (Object.keys(room.members || {}).length > 6) throw new Error("This room is full (maximum 6 players).");
+            finishJoin(room, false);
+          }).catch(function(joinError) {
+            FB.remove(FB.ref(FB.db, "rooms/" + onlineRoomId + "/members/" + onlineUid));
+            throw joinError;
+          });
+        });
+      });
+    }).catch(function(error) { setOnlineStatus("Unable to join room: " + error.message); });
+  }
+
+  function subscribeOnlineRoom() {
+    var FB = window._FB;
+    onlineRoomRef = FB.ref(FB.db, "rooms/" + onlineRoomId);
+    if (onlineRoomListener) onlineRoomListener();
+    onlineRoomListener = FB.onValue(onlineRoomRef, function(snapshot) {
+      if (!snapshot.exists()) {
+        setOnlineStatus("This room has been closed. Returning to the start...");
+        toast("The online room has closed.");
+        if (!window._boardgameRoomCloseReload) {
+          window._boardgameRoomCloseReload = true;
+          setTimeout(function() { window.location.reload(); }, 1800);
+        }
+        return;
+      }
+      var room = snapshot.val();
+      onlineIsHost = room.hostUid === onlineUid;
+      onlineRoomName = room.roomName || onlineRoomName || "Fabian's Festive Adventure";
+      if (onlineKnownHostUid && onlineKnownHostUid !== room.hostUid) {
+        var newHost = room.members && room.members[room.hostUid];
+        if (room.hostUid === onlineUid) {
+          var previousHost = room.members && room.members[onlineKnownHostUid];
+          setOnlineStatus("⚡ " + (previousHost ? previousHost.name : "The previous host") + " disconnected. You are now hosting '" + onlineRoomName + "'. You will be able to take over their character Their character will now play automatically as a computer player.");
+          toast("You are now hosting the game.");
+        } else if (newHost) {
+          setOnlineStatus("⚡ " + newHost.name + " is now hosting '" + onlineRoomName + "'.");
+          toast(newHost.name + " is now hosting the game.");
+        }
+      }
+      onlineKnownHostUid = room.hostUid;
+      var memberList = Object.keys(room.members || {}).map(function(uid) {
+        var m = room.members[uid];
+        return { uid: uid, name: m.name, character: m.character, joinedAt: m.joinedAt };
+      }).sort(function(a,b) { return a.joinedAt - b.joinedAt; });
+      if (room.status === "lobby") {
+        var names = memberList.map(function(m) { return m.name; }).join(", ");
+        setOnlineStatus("Room '" + onlineRoomName + "' — players: " + (names || "Nobody yet") + (onlineIsHost ? ". You are the host — start when everyone is ready." : ". Waiting for the host."));
+        $("online-start").style.display = onlineIsHost ? "block" : "none";
+      }
+      if (room.gameState && room.status === "playing" && (!onlineIsHost || !players.length)) {
+        applyOnlineGameState(room.gameState);
+      }
+      if (onlineIsHost) {
+        watchOnlineCommands();
+        scheduleDisconnectedMemberCleanup(room);
+      }
+      maybeMigrateHost(room);
+    });
+  }
+
+  function startOnlineGame() {
+    if (!onlineRoomId || !onlineIsHost) return;
+    var FB = window._FB;
+    FB.get(onlineRoomRef).then(function(snapshot) {
+      if (!snapshot.exists()) throw new Error("Room no longer exists.");
+      var room = snapshot.val();
+      var members = Object.keys(room.members || {}).map(function(uid) {
+        var m = room.members[uid];
+        return { uid: uid, name: m.name, char: m.character, color: ["#f5b942", "#e05a47", "#4fc38a", "#5aa9ff", "#c77dff", "#ff8ccf"][0], pos: 0, miss: false, left: false, isBot: false };
+      }).sort(function(a,b) { return (room.members[a.uid].joinedAt || 0) - (room.members[b.uid].joinedAt || 0); });
+      if (members.length < 2) throw new Error("At least two players are needed to start an online game.");
+      if (members.length > 6) throw new Error("A maximum of six players can join.");
+      var colors = ["#f5b942", "#e05a47", "#4fc38a", "#5aa9ff", "#c77dff", "#ff8ccf"];
+      members.forEach(function(pl,i) { pl.id = i; pl.color = colors[i % colors.length]; });
+      var state = { players: members, turn: 0, busy: false, gameOver: false, updatedAt: Date.now(), modalHtml: "" };
+      return FB.update(onlineRoomRef, { status: "playing", gameState: state, lastActive: Date.now() });
+    }).catch(function(error) { setOnlineStatus("Couldn't start: " + error.message); });
+  }
+
+  function publishOnlineState() {
+    if (!onlineRoomId || !onlineIsHost || onlineApplyingState || !players.length || !window._FB) return;
+    var state = {
+      players: players.map(function(pl) { return { uid: pl.uid || null, id: pl.id, name: pl.name, char: pl.char, color: pl.color, pos: pl.pos, miss: !!pl.miss, left: !!pl.left, isBot: !!pl.isBot }; }),
+      turn: turn, busy: !!busy, gameOver: !!boardgameGameOver,
+      updatedAt: Date.now(), modalHtml: onlineModalHtml || "",
+      wisdomCard: window._boardgameActiveWisdomCard || null,
+      diceRoll: onlineDiceRoll
+    };
+    var serial = JSON.stringify(state);
+    if (serial === onlineLastState) return;
+    onlineLastState = serial;
+    window._FB.update(onlineRoomRef, { gameState: state, lastActive: Date.now() }).catch(function(e) { setOnlineStatus("Sync error: " + e.message); });
+  }
+
+  var onlineModalHtml = "";
+  function showOnlineModal(html) {
+    var source = document.createElement("div");
+    source.innerHTML = String(html || "");
+    var allowedTags = { DIV:1, H2:1, H3:1, P:1, SPAN:1, STRONG:1, EM:1, B:1, BUTTON:1, IMG:1, LABEL:1, INPUT:1, A:1 };
+    var nodes = source.querySelectorAll("*");
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      var node = nodes[i];
+      if (!allowedTags[node.tagName]) {
+        node.parentNode.removeChild(node);
+        continue;
+      }
+      var attrs = Array.prototype.slice.call(node.attributes);
+      attrs.forEach(function(attr) {
+        var name = attr.name.toLowerCase();
+        if (name === "class" || name === "type" || name === "alt" || name === "placeholder" || name === "maxlength" || name === "value") return;
+        if (name === "id" && (attr.value === "boardgame-wisdom-answer" || attr.value === "boardgame-wisdom-feedback")) return;
+        if (name === "aria-live" && attr.value === "polite") return;
+        if (name === "src" && node.tagName === "IMG" && /^https:\/\/www\.thetoyshop\.com\/medias\//i.test(attr.value)) return;
+        if (name === "onclick" && node.tagName === "BUTTON" && /^(window\.(?:closeModal|nextTurn|pickPlayerTarget|applyEffect|skipActionTurn|checkWisdomAnswer|playAgain|continueOnlineAlone|endOnlineAloneGame)\([0-9, .A-Za-z_$]*\);?)+$/.test(attr.value)) return;
+        if (
+          node.tagName === "A" &&
+          (
+            (name === "href" && attr.value === "https://www.thetoyshop.com/festive-hunt") ||
+            (name === "target" && attr.value === "_blank") ||
+            (name === "rel" && attr.value === "noopener noreferrer")
+          )
+        ) return;
+        node.removeAttribute(attr.name);
+      });
+    }
+    var body = $("msg-body");
+    body.innerHTML = source.innerHTML;
+body.classList.toggle("boardgame-wisdom-modal", body.innerHTML.indexOf("boardgame-wisdom-card") !== -1);
+
+    // Only allow the player controlling the current turn to use action buttons
+    var curPlayer = players[turn];
+    var isCurrentPlayer = curPlayer && !curPlayer.isBot &&
+  (!onlineMode || !onlineRoomId ||
+    (curPlayer.controllerUid || curPlayer.uid) === onlineUid);
+
+    var actionBtns = body.querySelectorAll('.boardgame-action-button, .boardgame-target-button');
+
+    actionBtns.forEach(function(btn) {
+      var isStayButton = btn.textContent.replace(/\s+/g, ' ').trim() === 'Nah I will stay here';
+
+      btn.disabled = !isCurrentPlayer;
+      btn.style.opacity = isCurrentPlayer ? '' : '0.5';
+      btn.style.cursor = isCurrentPlayer ? 'pointer' : 'not-allowed';
+
+      if (isCurrentPlayer && isStayButton) {
+        btn.onclick = function(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          // Use the same online command path as "Done it!", but with a
+          // skip marker so the host advances the turn without applying an effect.
+          window.applyEffect(turn, { type: "skip" });
+        };
+      }
+    });
+
+    $("msg").classList.add("boardgame-visible");
+  }
+
+  function applyOnlineGameState(state) {
+    if (!state || !state.players) return;
+    onlineApplyingState = true;
+    players = state.players;
+    turn = Math.max(0, Math.min(Number(state.turn) || 0, players.length - 1));
+    busy = !!state.busy;
+    boardgameGameOver = !!state.gameOver;
+    if (state.wisdomCard) window._boardgameActiveWisdomCard = state.wisdomCard;
+    $("setup").classList.remove("boardgame-visible");
+    if (!$("tk-0")) renderBoardSpaces();
+    if (players.length) {
+      placeTokens(false);
+      renderHud();
+      if (!onlineIsHost && state.diceRoll && state.diceRoll.id !== onlineLastDiceRollId) {
+        onlineLastDiceRollId = state.diceRoll.id;
+        animateDiceRoll(state.diceRoll.value, players[turn] && players[turn].name);
+      }
+      if (state.modalHtml !== undefined && !onlineIsHost && state.modalHtml !== onlineModalHtml) {
+        onlineModalHtml = state.modalHtml || "";
+        if (onlineModalHtml) showOnlineModal(onlineModalHtml); else $("msg").classList.remove("boardgame-visible");
+      }
+
+      if (!onlineIsHost && players[turn]) {
+        var followPlayer = players[turn];
+        var followKey = String(followPlayer.uid || followPlayer.id) + ":" + String(followPlayer.pos) + ":" + String(turn);
+        if (followKey !== onlineLastFollowKey) {
+          onlineLastFollowKey = followKey;
+          setTimeout(function() {
+            if (onlineMode && onlineRoomId && !onlineIsHost && players[turn]) {
+              scrollToPlayer(turn);
+            }
+          }, 80);
+        }
+      }
+    }
+    onlineApplyingState = false;
+  }
+
+  function sendOnlineCommand(type, data) {
+    if (!onlineRoomId || !onlineUid || onlineIsHost) return false;
+    var current = players[turn];
+    if (!current || (current.controllerUid || current.uid) !== onlineUid) { toast("It's not your turn."); return true; }
+    var FB = window._FB;
+    var commandRef = FB.ref(FB.db, "rooms/" + onlineRoomId + "/commands/" + onlineUid);
+    var payload = data || {};
+    payload.type = type;
+    payload.uid = onlineUid;
+    payload.createdAt = Date.now();
+    FB.set(commandRef, payload).catch(function(e) { setOnlineStatus("Action couldn't be sent: " + e.message); });
+    return true;
+  }
+
+  function watchOnlineCommands() {
+    if (!onlineRoomId || !onlineIsHost || !window._FB) return;
+    if (onlineCommandListener) return;
+    var FB = window._FB;
+    onlineCommandListener = FB.onValue(FB.ref(FB.db, "rooms/" + onlineRoomId + "/commands"), function(snapshot) {
+      if (!onlineIsHost || !snapshot.exists() || onlineCommandBusy) return;
+      var commands = snapshot.val() || {};
+      Object.keys(commands).forEach(function(uid) {
+        var cmd = commands[uid];
+        if (!cmd || cmd.uid !== uid || cmd._handled) return;
+        var current = players[turn];
+        if (!current || (current.controllerUid || current.uid) !== uid || !cmd.type) return;
+        onlineCommandBusy = true;
+        var commandRef = FB.ref(FB.db, "rooms/" + onlineRoomId + "/commands/" + uid);
+        FB.remove(commandRef).then(function() {
+          if (cmd.type === "roll") rollDice(false);
+          else if (cmd.type === "next") { closeModal(); nextTurn(); }
+          else if (cmd.type === "skip") { skipActionTurn(); }
+          else if (cmd.type === "target" && Number.isInteger(Number(cmd.target))) pickPlayerTarget(turn, Number(cmd.target));
+          else if (cmd.type === "effect") applyEffect(turn, cmd.effect || null);
+          else if (cmd.type === "wisdom") {
+            var answer = $("wisdom-answer");
+            if (answer) answer.value = String(cmd.answer || "").substring(0, 100);
+            checkWisdomAnswer(turn);
+          }
+          onlineCommandBusy = false;
+        }).catch(function() { onlineCommandBusy = false; });
+      });
+    });
+  }
+
+  function closeOnlineRoom(reason, refreshAfterClose) {
+    if (!onlineRoomId || !onlineIsHost || !window._FB) return;
+    var FB = window._FB;
+    var roomId = onlineRoomId;
+    var pin = onlinePin;
+    if (reason) setOnlineStatus(reason);
+    Promise.all([
+      FB.remove(FB.ref(FB.db, "rooms/" + roomId)),
+      FB.remove(FB.ref(FB.db, "roomCodes/" + pin))
+    ]).then(function() {
+      setOnlineStatus(reason || "The game has ended and the room has been closed.");
+      toast("The online room has been closed.");
+      onlineRoomId = null;
+      onlinePin = null;
+      onlineIsHost = false;
+      if (onlineRoomListener) { onlineRoomListener(); onlineRoomListener = null; }
+      if (onlineCommandListener) { onlineCommandListener(); onlineCommandListener = null; }
+      if (refreshAfterClose) {
+        setOnlineStatus("The room has been deleted. Returning to the start...");
+        setTimeout(function() { window.location.reload(); }, 900);
+      }
+    }).catch(function(error) {
+      setOnlineStatus("Couldn't close the room: " + error.message);
+    });
+  }
+
+  function scheduleDisconnectedMemberCleanup(room) {
+    if (!onlineIsHost || !room || !room.members) return;
+    var ids = Object.keys(room.members);
+    ids.forEach(function(uid) {
+      var connections = room.members[uid].connections || {};
+      if (Object.keys(connections).length) {
+        if (onlineDisconnectTimers[uid]) {
+          clearTimeout(onlineDisconnectTimers[uid]);
+          delete onlineDisconnectTimers[uid];
+        }
+        return;
+      }
+      if (onlineDisconnectTimers[uid]) return;
+      onlineDisconnectTimers[uid] = setTimeout(function() {
+        delete onlineDisconnectTimers[uid];
+        if (!onlineIsHost || !window._FB) return;
+        var FB = window._FB;
+        FB.get(onlineRoomRef).then(function(latestSnap) {
+          if (!latestSnap.exists()) return;
+          var latest = latestSnap.val();
+          var member = latest.members && latest.members[uid];
+          if (!member || Object.keys(member.connections || {}).length) return;
+          if (latest.hostUid !== onlineUid) return;
+
+          var departedName = member.name || "A player";
+          var state = latest.gameState;
+          var updates = {};
+          updates["members/" + uid] = null;
+
+          if (!state || !state.players) {
+            return FB.update(onlineRoomRef, updates).then(function() {
+              setOnlineStatus(departedName + " has left the room.");
+              toast(departedName + " has left the room.");
+            });
+          }
+
+          var departedPlayer = null;
+          state.players.forEach(function(pl) {
+            if (pl.uid === uid) {
+              departedPlayer = pl;
+              pl.isBot = true;
+              pl.disconnected = true;
+              pl.controllerUid = null;
+              pl.controllerName = "Computer";
+            }
+          });
+
+          state.busy = false;
+          state.updatedAt = Date.now();
+          updates.gameState = state;
+          updates.lastActive = Date.now();
+
+          return FB.update(onlineRoomRef, updates).then(function() {
+            onlineApplyingState = true;
+            players = state.players;
+            turn = Math.max(0, Math.min(Number(state.turn) || 0, players.length - 1));
+            busy = false;
+            renderBoardSpaces();
+            placeTokens(false);
+            renderHud();
+            onlineApplyingState = false;
+
+            var message = departedName + " has left. Their character is now a computer player.";
+            setOnlineStatus(message);
+            toast(message);
+            scheduleBotTurn();
+
+            var activeMembers = Object.keys(latest.members || {}).filter(function(memberUid) {
+              if (memberUid === uid) return false;
+              var c = latest.members[memberUid].connections || {};
+              return Object.keys(c).length > 0;
+            });
+
+            if (activeMembers.length === 0) {
+              closeOnlineRoom("All human players have left. The online room and PIN are being deleted.");
+              return;
+            }
+
+            if (activeMembers.length === 1 && latest.singlePlayerChoiceForUid !== onlineUid) {
+              var choiceUpdate = { singlePlayerChoiceForUid: onlineUid };
+              return FB.update(onlineRoomRef, choiceUpdate).then(function() {
+                if (!onlineIsHost) return;
+                showModal(
+                  '<h2>You are the last player!</h2>' +
+                  '<p>' + esc(departedName) + ' has left the adventure. You can keep playing with the other characters controlled by the computer, or end the game and remove this room.</p>' +
+                  '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px;">' +
+                  '<button type="button" class="boardgame-action-button boardgame-gold-button" onclick="window.continueOnlineAlone()">Continue playing</button>' +
+                  '<button type="button" class="boardgame-action-button" onclick="window.endOnlineAloneGame()">End game</button>' +
+                  '</div>'
+                );
+              });
+            }
+          });
+        }).catch(function(error) {
+          setOnlineStatus("Couldn't update the departed player: " + error.message);
+        });
+      }, 8000);
+    });
+  }
+
+  function maybeMigrateHost(room) {
+    if (!onlineRoomId || !room || !room.members) return;
+    var ids = Object.keys(room.members);
+    var active = ids.filter(function(uid) {
+      var con = room.members[uid].connections || {};
+      return Object.keys(con).length > 0;
+    }).sort(function(a,b) { return (room.members[a].joinedAt || 0) - (room.members[b].joinedAt || 0); });
+    if (!active.length) return;
+    if (room.hostUid && active.indexOf(room.hostUid) !== -1) return;
+    var candidate = active[0];
+    window._FB.runTransaction(window._FB.ref(window._FB.db, "rooms/" + onlineRoomId + "/hostUid"), function(current) {
+      if (current === room.hostUid || !current || active.indexOf(current) === -1) return candidate;
+      return;
+    }).then(function(result) {
+      if (result.committed && candidate === onlineUid) {
+        setOnlineStatus("The previous host disconnected. You are now hosting the adventure. Their character will be transferred to you Their character will now play automatically as a computer player.");
+        toast("You are now hosting the adventure.");
+      }
+    }).catch(function() {});
+  }
+
+  window.continueOnlineAlone = function() {
+    closeModal();
+    setOnlineStatus("You are continuing alone. Disconnected players are now computer-controlled.");
+    toast("Continuing solo — computer players will take their turns automatically.");
+    scheduleBotTurn();
+  };
+
+  window.endOnlineAloneGame = function() {
+    closeModal();
+    closeOnlineRoom("You chose to end the game. The room and PIN are being deleted.", true);
+  };
+
+  $("create-room").onclick = createOnlineRoom;
+  $("join-room").onclick = joinOnlineRoom;
+  $("online-start").onclick = startOnlineGame;
+  $("share-invite").onclick = shareOnlineInvite;
+  $("share-whatsapp").onclick = shareOnlineWhatsApp;
+  $("share-facebook").onclick = shareOnlineFacebook;
+  $("copy-invite").onclick = copyOnlineInvite;
+
+  function renderBoardSpaces() {
+    for (var i = 0; i < 3; i++) {
+      var layer = $("spaces-" + i);
+      if (layer) layer.innerHTML = "";
+    }
+
+    players.forEach(function(pl, i) {
+      var tk = document.createElement("div");
+      tk.className = "boardgame-token";
+      tk.id = "boardgame-tk-" + i;
+      tk.style.borderColor = pl.color;
+      tk.innerHTML = characterImageHTML(pl.char);
+
+      var layer0 = $("spaces-0");
+      if (layer0) layer0.appendChild(tk);
+    });
+  }
+
+  function placeTokens(immediate) {
+    var groups = {};
+
+    players.forEach(function(pl, i) {
+      (groups[pl.pos] = groups[pl.pos] || []).push(i);
+    });
+
+    Object.keys(groups).forEach(function(posStr) {
+      var pos = parseInt(posStr, 10);
+      var list = groups[posStr];
+      var s = SPACES[pos] || SPACES[0];
+      var targetLayer = $("spaces-" + s.stage);
+
+      list.forEach(function(pIdx, k) {
+        var n = list.length;
+        var offsetX = n > 1 ? (k - (n - 1) / 2) * 1.8 : 0;
+        var offsetY = n > 1 ? ((k % 2 === 0) ? -0.8 : 0.8) : 0;
+
+        var tk = $("tk-" + pIdx);
+        if (!tk || !targetLayer) return;
+
+        if (tk.parentElement !== targetLayer) {
+          targetLayer.appendChild(tk);
+        }
+
+        if (immediate) {
+          tk.style.transition = "none";
+        } else {
+          tk.style.transition = "left 0.3s cubic-bezier(0.25, 1, 0.5, 1), top 0.3s cubic-bezier(0.25, 1, 0.5, 1)";
+        }
+
+        tk.style.left = (s.x + offsetX) + "%";
+        tk.style.top = (s.y + offsetY) + "%";
+        tk.classList.toggle("boardgame-current", pIdx === turn);
+
+        if (immediate) {
+          setTimeout(function() {
+            tk.style.transition = "";
+          }, 50);
+        }
+      });
+    });
+  }
+
+  function scrollToPlayer(pIdx) {
+    var pl = players[pIdx];
+    if (!pl || !scroller) return;
+
+    var s = SPACES[pl.pos] || SPACES[0];
+    var panel = $("panel-" + s.stage);
+    if (!panel) return;
+
+    var scrollerRect = scroller.getBoundingClientRect();
+    var panelRect = panel.getBoundingClientRect();
+    var targetX = panelRect.left - scrollerRect.left + scroller.scrollLeft + (s.x / 100) * panelRect.width;
+    var targetY = panelRect.top - scrollerRect.top + scroller.scrollTop + (s.y / 100) * panelRect.height;
+
+    var computedStyle = window.getComputedStyle ? window.getComputedStyle(scroller) : null;
+    var topInset = computedStyle ? (parseFloat(computedStyle.paddingTop) || 0) : 0;
+    var visibleHeight = Math.max(1, scroller.clientHeight - topInset);
+    var targetViewY = topInset + (visibleHeight / 2);
+
+    var maxScrollLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    var maxScrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    var scrollLeft = Math.max(0, Math.min(maxScrollLeft, targetX - (scroller.clientWidth / 2)));
+    var scrollTop = Math.max(0, Math.min(maxScrollTop, targetY - targetViewY));
+
+    try {
+      scroller.scrollTo({
+        left: scrollLeft,
+        top: scrollTop,
+        behavior: "smooth"
+      });
+    } catch (scrollError) {
+      scroller.scrollLeft = scrollLeft;
+      scroller.scrollTop = scrollTop;
+    }
+  }
+
+  function isBotTurn() {
+    return (botMode || (onlineMode && onlineRoomId && onlineIsHost)) && players[turn] && players[turn].isBot === true;
+  }
+
+  function scheduleBotAction(callback, delay) {
+    if (!isBotTurn() || boardgameGameOver) return;
+
+    var botPlayerIndex = turn;
+    var modalEl = $("msg");
+    var modalWasOpen = !!(modalEl && modalEl.classList.contains("boardgame-visible"));
+    var modalHtmlAtStart = onlineModalHtml;
+
+    setTimeout(function() {
+      if (boardgameGameOver || turn !== botPlayerIndex || !isBotTurn()) return;
+
+      if (modalWasOpen) {
+        var stillOpen = modalEl && modalEl.classList.contains("boardgame-visible");
+        if (!stillOpen || onlineModalHtml !== modalHtmlAtStart) return;
+      } else if (busy) {
+        return;
+      }
+
+      callback();
+    }, delay || 900);
+  }
+
+  function scheduleBotTurn() {
+    if (!(botMode || (onlineMode && onlineRoomId && onlineIsHost)) || boardgameGameOver || !players.length) return;
+    if (!isBotTurn() || busy) return;
+
+    if (botTurnTimer) {
+      clearTimeout(botTurnTimer);
+    }
+
+    botTurnTimer = setTimeout(function() {
+      botTurnTimer = null;
+      if (!boardgameGameOver && isBotTurn() && !busy) {
+        rollDice(true);
+      }
+    }, 1200);
+  }
+
+  function botChooseTarget(pIdx) {
+    for (var i = 0; i < players.length; i++) {
+      if (i !== pIdx && !players[i].isBot) {
+        pickPlayerTarget(pIdx, i);
+        return;
+      }
+    }
+
+    closeModal();
+    nextTurn();
+  }
+
+  function normaliseGuess(text) {
+    return String(text).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
+
+  function pickWrongGuess(card, accepted) {
+    var acceptedNorm = accepted.map(normaliseGuess);
+    var options = [];
+
+    for (var i = 0; i < WISDOM_CARDS.length; i++) {
+      var guess = String(WISDOM_CARDS[i].answer || "").replace(/^\s+|\s+$/g, "");
+      if (guess && acceptedNorm.indexOf(normaliseGuess(guess)) === -1 && options.indexOf(guess) === -1) {
+        options.push(guess);
+      }
+    }
+
+    return options.length ? options[Math.floor(Math.random() * options.length)] : "I don't know";
+  }
+
+  function botAnswerWisdom(pIdx) {
+    var card = window._boardgameActiveWisdomCard;
+    var answerInput = $("wisdom-answer");
+
+    if (!card || !answerInput) return;
+
+    var accepted = card.acceptedAnswers || [card.answer];
+    var getsItRight = Math.random() < 0.6;
+    var botAnswer = getsItRight
+      ? card.answer
+      : pickWrongGuess(card, accepted);
+
+    var feedback = $("wisdom-feedback");
+    var checkBtn = answerInput.closest(".boardgame-wisdom-card") &&
+      answerInput.closest(".boardgame-wisdom-card").parentNode.querySelector(".boardgame-action-button");
+
+    answerInput.value = "";
+    answerInput.placeholder = "";
+    answerInput.readOnly = true;
+    answerInput.classList.add("boardgame-bot-typing");
+    if (checkBtn) checkBtn.disabled = true;
+    if (feedback) {
+      feedback.innerHTML = '<span class="boardgame-bot-typing-dots">Computer is typing</span>';
+    }
+
+    var typedSoFar = 0;
+
+    function stillOnThisCard() {
+      return !boardgameGameOver &&
+        turn === pIdx &&
+        window._boardgameActiveWisdomCard === card &&
+        $("wisdom-answer") === answerInput;
+    }
+
+    function typeNextLetter() {
+      if (!stillOnThisCard()) return;
+
+      if (typedSoFar < botAnswer.length) {
+        typedSoFar++;
+        answerInput.value = botAnswer.slice(0, typedSoFar);
+        var pause = 90 + Math.random() * 120;
+        if (botAnswer.charAt(typedSoFar - 1) === " ") pause += 120;
+        setTimeout(typeNextLetter, pause);
+        return;
+      }
+
+      answerInput.classList.remove("boardgame-bot-typing");
+      if (feedback) feedback.textContent = "";
+      setTimeout(function() {
+        if (!stillOnThisCard()) return;
+        checkWisdomAnswer(pIdx);
+      }, 900);
+    }
+
+    setTimeout(typeNextLetter, 700);
+  }
+
+  var faceRotations = {
+    1: { x: 0, y: 0 },
+    2: { x: -90, y: 0 },
+    3: { x: 0, y: -90 },
+    4: { x: 0, y: 90 },
+    5: { x: 90, y: 0 },
+    6: { x: 0, y: 180 }
+  };
+
+  function renderHud() {
+    var hudPlayers = $("players");
+
+    hudPlayers.innerHTML = players.map(function(pl, i) {
+      return '<div class="boardgame-player-chip' +
+        (i === turn ? ' boardgame-active' : '') +
+        (pl.miss ? ' boardgame-missed' : '') +
+        '" style="' + (i === turn ? '' : 'border-color:' + pl.color + '55') + '">' +
+        '<span class="boardgame-avatar" style="box-shadow:0 0 0 2px ' + pl.color + '">' +
+        characterImageHTML(pl.char) +
+        '</span>' +
+        esc(pl.name) + (pl.miss ? ' 💤' : '') +
+        '</div>';
+    }).join("");
+
+    var cur = players[turn];
+
+    $("turn-label").innerHTML = cur
+      ? (cur.isBot ? "Computer's <br>Turn..." : cur.name + "'s <br>Turn")
+      : "";
+    $("roll-btn").disabled = busy || (cur && cur.isBot) || (onlineMode && !!onlineRoomId && (!cur || (cur.controllerUid || cur.uid) !== onlineUid));
+    publishOnlineState();
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    });
+  }
+
+  function animateDiceRoll(val, playerName) {
+    var diceEl = $("toy-dice");
+    if (!diceEl || !faceRotations[val]) return;
+    var extraX = (Math.floor(Math.random() * 3) + 3) * 360;
+    var extraY = (Math.floor(Math.random() * 3) + 3) * 360;
+    var targetX = faceRotations[val].x + extraX;
+    var targetY = faceRotations[val].y + extraY;
+    diceEl.style.transform = "rotateX(" + targetX + "deg) rotateY(" + targetY + "deg)";
+    toast((playerName || "Player") + " is rolling...");
+    setTimeout(function() { toast((playerName || "Player") + " rolled a " + val); }, 850);
+  }
+
+  function rollDice(isComputer) {
+    if (busy || !players.length) return;
+    if (isBotTurn() && !isComputer) return;
+
+    busy = true;
+    var val = Math.floor(Math.random() * 6) + 1;
+    if (onlineMode && onlineRoomId && onlineIsHost) {
+      onlineDiceRoll = { id: String(Date.now()) + "-" + Math.random().toString(36).slice(2), value: val };
+    }
+    renderHud();
+    
+    playDiceRollSound();
+
+    animateDiceRoll(val, players[turn].name);
+
+    setTimeout(function() {
+      toast(players[turn].name + " rolled a " + val );
+
+      stepMove(turn, val, function() {
+        landSpace(turn);
+      });
+    }, 850);
+  }
+
+  function stepMove(pIdx, steps, callback) {
+    var pl = players[pIdx];
+    var forward = steps > 0;
+    var left = Math.abs(steps);
+
+    scrollToPlayer(pIdx);
+
+    function step() {
+      if (left <= 0 || (forward && pl.pos === LAST_INDEX) || (!forward && pl.pos === 0)) {
+        setTimeout(callback, 250);
+        return;
+      }
+
+      pl.pos = forward ? nextPos(pl) : prevPos(pl);
+      left--;
+      publishOnlineState();
+
+      if (pl.pos === LANDMARK.nap) {
+        pl.left = false;
+      }
+
+      var tk = $("tk-" + pIdx);
+      if (tk) tk.classList.add("boardgame-hop");
+
+      playPieceHopSound();
+      placeTokens(false);
+      scrollToPlayer(pIdx);
+
+      setTimeout(function() {
+        if (tk) tk.classList.remove("boardgame-hop");
+      }, 180);
+
+      setTimeout(step, 280);
+    }
+
+    step();
+  }
+
+  function jumpTo(pIdx, targetIndex, callback) {
+    var pl = players[pIdx];
+
+    if (typeof targetIndex !== "number" || !SPACES[targetIndex]) {
+      if (callback) callback();
+      return;
+    }
+
+    var onMain = pl.pos <= LAST_INDEX &&
+      targetIndex <= LAST_INDEX &&
+      !pl.left;
+
+    if (onMain) {
+      var direction = targetIndex > pl.pos ? 1 : -1;
+
+      scrollToPlayer(pIdx);
+
+      function stepTowardTarget() {
+        if (pl.pos === targetIndex) {
+          setTimeout(callback, 250);
+          return;
+        }
+
+        pl.pos = direction > 0 ? nextPos(pl) : prevPos(pl);
+
+        publishOnlineState();
+
+        if (pl.pos === LANDMARK.nap) {
+          pl.left = false;
+        }
+
+        var tk = $("tk-" + pIdx);
+
+        if (tk) {
+          tk.classList.add("boardgame-hop");
+        }
+
+        playPieceHopSound();
+        placeTokens(false);
+        scrollToPlayer(pIdx);
+
+        setTimeout(function() {
+          if (tk) {
+            tk.classList.remove("boardgame-hop");
+          }
+        }, 180);
+
+        setTimeout(stepTowardTarget, 280);
+      }
+
+      stepTowardTarget();
+      return;
+    }
+
+    pl.pos = targetIndex;
+    pl.left = false;
+
+    var tk = $("tk-" + pIdx);
+
+    if (tk) {
+      tk.classList.add("boardgame-hop");
+    }
+
+    playPieceHopSound();
+    placeTokens(false);
+    scrollToPlayer(pIdx);
+
+    setTimeout(function() {
+      if (tk) {
+        tk.classList.remove("boardgame-hop");
+      }
+    }, 250);
+
+    setTimeout(callback, 800);
+  }
+
+  function landSpace(pIdx) {
+    var pl = players[pIdx];
+    var s = SPACES[pl.pos];
+
+    scrollToPlayer(pIdx);
+
+    if (pl.pos === LAST_INDEX) {
+      return handleWin(pIdx);
+    }
+
+    if (!s.fx) {
+      if (s.kind === "landmark") {
+        showModal(
+          '<div class="boardgame-big-emoji"><img src="https://www.thetoyshop.com/medias/Welcome-sign-1-.png?context=bWFzdGVyfHJvb3R8MzcxMDJ8aW1hZ2UvcG5nfGFHRm1MMmhoTUM4eE1qZzVORGM0TVRFME5URXhPQzlYWld4amIyMWxJSE5wWjI0Z0tERXBMbkJ1Wnd8ZjA0MDU4MjQ5ZGY3MDEwNzMwMzc4NmQ0MTc1Y2VkM2ViYzc5OGM2OTM2ZjMxYjc1MDlkYmRkMDE0NjIyMmVjYQ" alt="welcone" /></div>' +
+          '<h2>' + esc(s.a || s.t) + '</h2>' +
+          '<p><b>' + esc(pl.name) + '</b> made it to this lovely spot!</p>' +
+          '<button type="button" class="boardgame-action-button boardgame-gold-button" onclick="window.closeModal();window.nextTurn()">Next Player</button>'
+        );
+
+        if (pl.isBot) {
+          scheduleBotAction(function() {
+            closeModal();
+            nextTurn();
+          }, 4000);
+        }
+      } else {
+        nextTurn();
+      }
+
+      return;
+    }
+
+    var fx = s.fx;
+
+    if (fx.type === "wisdom") {
+      return drawWisdom(pIdx);
+    }
+
+    var title = esc(pl.name) + " landed on...";
+
+    var landingImage = s.t === "You found a present"
+      ? '<img src="https://www.thetoyshop.com/medias/Present-3-.png?context=bWFzdGVyfHJvb3R8MTM4Njl8aW1hZ2UvcG5nfGFERXlMMmhsTkM4eE1qZzVORGt3TWpNeU1URTRNaTlRY21WelpXNTBJQ2d6S1M1d2JtY3xlNDM4NWQwZmQ5NTI3MGZkNjQyNTRhYjlkODA0YTJkODQwMWM2ZjM2MzE4ODY5NDBkOGZlYmJiZDUyZjljMTIw" alt="Present" class="boardgame-character-image">'
+      : characterImageHTML(pl.char);
+
+    var body = '<div class="boardgame-character-landing">' +
+      landingImage +
+      '</div>' +
+      '<h2>' + title + '</h2>' +
+      '<p>' + (s.t ? esc(s.t) + "<br>" : "") +
+      '<b>' + esc((s.a || "").toUpperCase()) + '</b></p>';
+
+    if (fx.type === "swap" || fx.type === "chooseBack") {
+      var others = players.map(function(p, i) {
+        return i;
+      }).filter(function(i) {
+        return i !== pIdx;
+      });
+
+      if (!others.length) {
+        showModal(
+          body +
+          '<p>No other players to target!</p>' +
+          '<button type="button" class="boardgame-action-button boardgame-gold-button" onclick="window.closeModal();window.nextTurn()">OK</button>'
+        );
+        return;
+      }
+
+      body += '<p>Choose a player:</p><div class="boardgame-choice">' +
+        others.map(function(i) {
+          return '<button type="button" class="boardgame-action-button boardgame-target-button" onclick="window.pickPlayerTarget(' +
+            pIdx + ',' + i + ')">' +
+            characterImageHTML(players[i].char) + ' ' + esc(players[i].name) +
+            '</button>';
+        }).join("") +
+        '</div>';
+
+      showModal(body);
+
+      if (pl.isBot) {
+        scheduleBotAction(function() {
+          botChooseTarget(pIdx);
+        }, 4000);
+      }
+
+      return;
+    }
+
+    if (s.isAction) {
+      showModal(
+        body +
+        '<div class="boardgame-modal-actions">' +
+          '<button type="button" class="boardgame-action-button boardgame-gold-button" onclick="window.applyEffect(' + pIdx + ')">Done it!</button>' +
+          '<button type="button" class="boardgame-action-button boardgame-cancel-button" onclick="window.skipActionTurn()">Nah I will stay here</button>' +
+        '</div>'
+      );
+
+      if (pl.isBot) {
+        scheduleBotAction(function() {
+          var botDoesAction = Math.random() < 0.7;
+          if (botDoesAction) {
+            var actionText = s.botText || "The computer is doing the action!";
+            toast(actionText);
+            setTimeout(function() {
+              applyEffect(pIdx);
+            }, 1800);
+          } else {
+            skipActionTurn();
+          }
+        }, 2500);
+      }
+    } else {
+      showModal(
+        body +
+        '<button type="button" class="boardgame-action-button boardgame-gold-button" onclick="window.applyEffect(' +
+        pIdx + ')">OK!</button>'
+      );
+
+      if (pl.isBot) {
+        scheduleBotAction(function() {
+          applyEffect(pIdx);
+        }, 4000);
+      }
+    }
+  }
+
+  function skipActionTurn() {
+    closeModal();
+    toast(players[turn].name + " chose to stay here.");
+    nextTurn();
+  }
+
+  function applyEffect(pIdx, fxOverride) {
+    // A skip travels through the same "effect" command as the working
+    // Done it! action, but must never run the space effect or move the player.
+    if (fxOverride && fxOverride.type === "skip") {
+      skipActionTurn();
+      return;
+    }
+
+    closeModal();
+
+    var pl = players[pIdx];
+    var fx = fxOverride || SPACES[pl.pos].fx;
+
+    if (fx.type === "move") {
+      return stepMove(pIdx, fx.n, afterEffect(pIdx));
+    }
+
+    if (fx.type === "goto") {
+      return jumpTo(pIdx, LANDMARK[fx.to], afterEffect(pIdx));
+    }
+
+    if (fx.type === "leftTunnel") {
+      pl.left = true;
+      toast(pl.name + " takes the left tunnel next!");
+      return nextTurn();
+    }
+
+    if (fx.type === "miss") {
+      pl.miss = true;
+      return nextTurn();
+    }
+
+    if (fx.type === "again") {
+      busy = false;
+      renderHud();
+      toast(pl.name + " gets to roll again!");
+      scheduleBotTurn();
+      return;
+    }
+
+    nextTurn();
+  }
+
+  function afterEffect(pIdx) {
+    return function() {
+      if (players[pIdx].pos === LAST_INDEX) {
+        handleWin(pIdx);
+      } else {
+        nextTurn();
+      }
+    };
+  }
+
+  function pickPlayerTarget(pIdx, targetIdx) {
+    closeModal();
+
+    var fx = SPACES[players[pIdx].pos].fx;
+
+    if (fx.type === "swap") {
+      var a = players[pIdx];
+      var b = players[targetIdx];
+      var aStart = a.pos;
+      var bStart = b.pos;
+      var aLeft = a.left;
+      var bLeft = b.left;
+      var aSteps = Math.abs(bStart - aStart);
+      var bSteps = Math.abs(aStart - bStart);
+      var maxSteps = Math.max(aSteps, bSteps);
+      var stepNo = 0;
+
+      busy = true;
+      renderHud();
+      toast(a.name + " and " + b.name + " are swapping places!");
+
+      function animateSwapStep() {
+        if (stepNo >= maxSteps) {
+          a.pos = bStart;
+          b.pos = aStart;
+          a.left = bLeft;
+          b.left = aLeft;
+
+          placeTokens(false);
+          scrollToPlayer(pIdx);
+
+          setTimeout(function() {
+            busy = false;
+            nextTurn();
+          }, 450);
+          return;
+        }
+
+        if (a.pos !== bStart) {
+          a.pos += (bStart > aStart ? 1 : -1);
+        }
+
+        if (b.pos !== aStart) {
+          b.pos += (aStart > bStart ? 1 : -1);
+        }
+
+        stepNo++;
+        publishOnlineState();
+
+        var tokenA = $("tk-" + pIdx);
+        var tokenB = $("tk-" + targetIdx);
+
+        if (tokenA) tokenA.classList.add("boardgame-hop");
+        if (tokenB) tokenB.classList.add("boardgame-hop");
+
+        playPieceHopSound();
+        placeTokens(false);
+
+        setTimeout(function() {
+          if (tokenA) tokenA.classList.remove("boardgame-hop");
+          if (tokenB) tokenB.classList.remove("boardgame-hop");
+          animateSwapStep();
+        }, 300);
+      }
+
+      animateSwapStep();
+
+    } else if (fx.type === "chooseBack") {
+      toast(players[targetIdx].name + " moves back " + fx.n + " spaces!");
+
+      stepMove(targetIdx, -fx.n, function() {
+        nextTurn();
+      });
+    }
+  }
+
+  function drawWisdom(pIdx) {
+    if (!deck.length) {
+      deck = WISDOM_CARDS.map(function(_, i) {
+        return i;
+      });
+      shuffle(deck);
+    }
+
+    var card = WISDOM_CARDS[deck.pop()];
+    window._boardgameActiveWisdomCard = card;
+    window._boardgameWisdomPlayer = pIdx;
+
+    showModal(
+      '<div class="boardgame-wisdom-card">' +
+        '<div class="boardgame-wisdom-card-header">Woodland Wisdom Card</div>' +
+        '<div class="boardgame-wisdom-card-inner">' +
+          '<span class="boardgame-wisdom-card-question-label">Question:</span>' +
+          '<p class="boardgame-wisdom-card-question">' + esc(card.question) + '</p>' +
+          '<span class="boardgame-wisdom-card-answer-label">Answer:</span>' +
+          '<input type="text" class="boardgame-wisdom-card-answer-input" id="boardgame-wisdom-answer" ' +
+            'maxlength="60" autocomplete="off" placeholder="Your answer">' +
+          '<p class="boardgame-wisdom-card-feedback" id="boardgame-wisdom-feedback" aria-live="polite"></p>' +
+          '<p class="boardgame-wisdom-card-footer">If you get it right,<br>MOVE 1 SPACE!</p>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="boardgame-action-button boardgame-gold-button" ' +
+        'onclick="window.checkWisdomAnswer(' + pIdx + ')">Check Answer</button>'
+    );
+
+    if (players[pIdx].isBot) {
+      var botInput = $("wisdom-answer");
+      if (botInput) {
+        botInput.readOnly = true;
+        botInput.placeholder = "Computer is thinking...";
+      }
+      scheduleBotAction(function() {
+        botAnswerWisdom(pIdx);
+      }, 2500);
+    } else {
+      setTimeout(function() {
+        var answerInput = $("wisdom-answer");
+        if (answerInput) answerInput.focus();
+      }, 100);
+    }
+  }
+
+  function checkWisdomAnswer(pIdx) {
+    var card = window._boardgameActiveWisdomCard;
+    var answerInput = $("wisdom-answer");
+    var feedback = $("wisdom-feedback");
+
+    if (!card || !answerInput || !feedback) return;
+
+    var userAnswer = answerInput.value
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/^\s+|\s+$/g, "");
+
+    if (!userAnswer) {
+      feedback.textContent = "Have a guess before checking!";
+      answerInput.focus();
+      return;
+    }
+
+    var accepted = (card.acceptedAnswers || [card.answer]).map(function(answer) {
+      return String(answer)
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/^\s+|\s+$/g, "");
+    });
+
+    var isCorrect = accepted.indexOf(userAnswer) !== -1;
+
+    scrollGameToTop();
+
+    if (isCorrect) {
+      showModal(
+        '<div class="boardgame-wisdom-card">' +
+          '<div class="boardgame-wisdom-card-header">Woodland Wisdom Card</div>' +
+          '<div class="boardgame-wisdom-card-inner">' +
+            '<p class="boardgame-wisdom-card-question">That is correct!</p>' +
+            '<span class="boardgame-wisdom-card-answer-label">Answer:</span>' +
+            '<p class="boardgame-wisdom-card-question">' + esc(card.answer) + '</p>' +
+            '<p class="boardgame-wisdom-card-footer">Move forward 1 space!</p>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="boardgame-action-button boardgame-gold-button" ' +
+          'onclick="window.applyEffect(' + pIdx + ', window._boardgameActiveWisdomCard.fx)">Move 1 Space!</button>'
+      );
+
+      if (players[pIdx].isBot) {
+        scheduleBotAction(function() {
+          applyEffect(pIdx, window._boardgameActiveWisdomCard.fx);
+        }, 4000);
+      }
+    } else {
+      showModal(
+        '<div class="boardgame-wisdom-card">' +
+          '<div class="boardgame-wisdom-card-header">Woodland Wisdom Card</div>' +
+          '<div class="boardgame-wisdom-card-inner">' +
+            '<p class="boardgame-wisdom-card-question">Not quite this time!</p>' +
+            '<span class="boardgame-wisdom-card-answer-label">The answer was:</span>' +
+            '<p class="boardgame-wisdom-card-question">' + esc(card.answer) + '</p>' +
+            '<p class="boardgame-wisdom-card-footer">No move this time.<br>Better luck next turn!</p>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="boardgame-action-button boardgame-gold-button" ' +
+          'onclick="window.closeModal();window.nextTurn()">Next Player</button>'
+      );
+
+      if (players[pIdx].isBot) {
+        scheduleBotAction(function() {
+          closeModal();
+          nextTurn();
+        }, 4000);
+      }
+    }
+  }
+
+  function shuffle(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = array[i];
+      array[i] = array[j];
+      array[j] = temp;
+    }
+  }
+
+  function nextTurn() {
+    var guard = 0;
+
+    do {
+      turn = (turn + 1) % players.length;
+
+      if (players[turn].miss) {
+        players[turn].miss = false;
+        toast(players[turn].name + " misses a turn!");
+      } else {
+        break;
+      }
+    } while (++guard < players.length);
+
+    busy = false;
+    renderHud();
+    publishOnlineState();
+    placeTokens(false);
+    scrollToPlayer(turn);
+    scheduleBotTurn();
+  }
+
+  function startWinnerCelebration() {
+    if (boardgameGameOver) return;
+
+    boardgameGameOver = true;
+
+    gameRoot.classList.add("boardgame-celebrating");
+
+    boardgameCelebrationCanvas = document.createElement("canvas");
+    boardgameCelebrationCanvas.className = "boardgame-winner-celebration";
+    boardgameCelebrationCanvas.setAttribute("aria-hidden", "true");
+
+    gameRoot.appendChild(boardgameCelebrationCanvas);
+
+    boardgameCelebrationContext = boardgameCelebrationCanvas.getContext("2d");
+
+    if (!boardgameCelebrationContext) return;
+
+    function resizeCelebrationCanvas() {
+      var rect = gameRoot.getBoundingClientRect();
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+      boardgameCelebrationCanvas.width = rect.width * ratio;
+      boardgameCelebrationCanvas.height = rect.height * ratio;
+
+      boardgameCelebrationCanvas.style.width = rect.width + "px";
+      boardgameCelebrationCanvas.style.height = rect.height + "px";
+
+      boardgameCelebrationContext.setTransform(
+        ratio, 0, 0, ratio, 0, 0
+      );
+    }
+
+    resizeCelebrationCanvas();
+
+    var width = function() {
+      return gameRoot.clientWidth;
+    };
+
+    var height = function() {
+      return gameRoot.clientHeight;
+    };
+
+    var colours = [
+      "#f5b942",
+      "#ff5252",
+      "#ffffff",
+      "#4dd0e1",
+      "#ff80ab",
+      "#a5d66d",
+      "#c5a3ff"
+    ];
+
+    for (var i = 0; i < 85; i++) {
+      boardgameSnowflakes.push({
+        x: Math.random() * width(),
+        y: Math.random() * height(),
+        size: Math.random() * 3 + 1,
+        speed: Math.random() * 1.4 + 0.4,
+        drift: Math.random() * 0.8 - 0.4,
+        opacity: Math.random() * 0.6 + 0.3
+      });
+    }
+
+    function createFirework() {
+      var x = Math.random() * width();
+      var y = Math.random() * (height() * 0.55) + 30;
+      var colour = colours[Math.floor(Math.random() * colours.length)];
+
+      for (var i = 0; i < 38; i++) {
+        var angle = (Math.PI * 2 * i) / 38;
+        var speed = Math.random() * 3 + 1.5;
+
+        boardgameFireworks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: Math.random() * 0.012 + 0.009,
+          size: Math.random() * 2.5 + 1,
+          colour: colour
+        });
+      }
+    }
+
+    function createConfetti() {
+      for (var i = 0; i < 16; i++) {
+        boardgameConfetti.push({
+          x: Math.random() * width(),
+          y: -20,
+          vx: Math.random() * 4 - 2,
+          vy: Math.random() * 2 + 1,
+          rotation: Math.random() * 360,
+          spin: Math.random() * 8 - 4,
+          size: Math.random() * 7 + 4,
+          colour: colours[Math.floor(Math.random() * colours.length)]
+        });
+      }
+    }
+
+    createFirework();
+    createFirework();
+    createConfetti();
+
+    boardgameCelebrationTimer = setInterval(function() {
+      createFirework();
+      createConfetti();
+    }, 650);
+
+    function animateCelebration() {
+      if (!boardgameCelebrationContext || boardgameGameOver !== true) {
+        return;
+      }
+
+      var ctx = boardgameCelebrationContext;
+      var w = width();
+      var h = height();
+
+      ctx.clearRect(0, 0, w, h);
+
+      boardgameSnowflakes.forEach(function(snow) {
+        snow.y += snow.speed;
+        snow.x += snow.drift;
+
+        if (snow.y > h + 5) {
+          snow.y = -5;
+          snow.x = Math.random() * w;
+        }
+
+        if (snow.x > w + 5) snow.x = -5;
+        if (snow.x < -5) snow.x = w + 5;
+
+        ctx.beginPath();
+        ctx.arc(snow.x, snow.y, snow.size, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + snow.opacity + ")";
+        ctx.fill();
+      });
+
+      for (var i = boardgameFireworks.length - 1; i >= 0; i--) {
+        var particle = boardgameFireworks[i];
+
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += 0.025;
+        particle.life -= particle.decay;
+
+        if (particle.life <= 0) {
+          boardgameFireworks.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = particle.life;
+        ctx.beginPath();
+        ctx.arc(
+          particle.x,
+          particle.y,
+          particle.size,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = particle.colour;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = particle.colour;
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+
+      for (var j = boardgameConfetti.length - 1; j >= 0; j--) {
+        var piece = boardgameConfetti[j];
+
+        piece.x += piece.vx;
+        piece.y += piece.vy;
+        piece.rotation += piece.spin;
+        piece.vy += 0.035;
+
+        if (piece.y > h + 30) {
+          boardgameConfetti.splice(j, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(piece.x, piece.y);
+        ctx.rotate(piece.rotation * Math.PI / 180);
+        ctx.fillStyle = piece.colour;
+        ctx.fillRect(
+          -piece.size / 2,
+          -piece.size / 2,
+          piece.size,
+          piece.size * 0.65
+        );
+        ctx.restore();
+      }
+
+      boardgameCelebrationFrame = window.requestAnimationFrame(
+        animateCelebration
+      );
+    }
+
+    animateCelebration();
+
+    window.addEventListener("resize", resizeCelebrationCanvas);
+    boardgameCelebrationResizeHandler = resizeCelebrationCanvas;
+
+    playWinnerFanfare();
+  }
+
+  var boardgameCelebrationResizeHandler = null;
+
+  function playWinnerFanfare() {
+    try {
+      if (boardgameWinnerMp3Audio) {
+        boardgameWinnerMp3Audio.pause();
+        boardgameWinnerMp3Audio.currentTime = 0;
+      }
+      boardgameWinnerMp3Audio = new Audio("https://www.thetoyshop.com/medias/viacheslavstarostin-jingle-bells-444574.mp3?context=bWFzdGVyfHJvb3R8MzM3ODc4Mnx2aWRlby9tcGVnfGFEWXdMMmhqTVM4eE1qZzJOalEwTWprNE5UVXdNaTkyYVdGamFHVnpiR0YyYzNSaGNtOXpkR2x1TFdwcGJtZHNaUzFpWld4c2N5MDBORFExTnpRdWJYQXp8YWFlMTMzNDRkMjkxYmEyYjdkYWMxNDdlYjk1YTNlNGEyYjBkOWJkZDU1MDU0YTY4M2Y1NGRkZmIxZDcxYmQ3NA");
+      boardgameWinnerMp3Audio.play().catch(function() {});
+    } catch(e) {}
+  }
+
+  function stopWinnerCelebration() {
+    boardgameGameOver = false;
+
+    if (boardgameWinnerMp3Audio) {
+      try {
+        boardgameWinnerMp3Audio.pause();
+        boardgameWinnerMp3Audio.currentTime = 0;
+      } catch(e) {}
+      boardgameWinnerMp3Audio = null;
+    }
+
+    if (boardgameCelebrationFrame !== null) {
+      window.cancelAnimationFrame(boardgameCelebrationFrame);
+      boardgameCelebrationFrame = null;
+    }
+
+    if (boardgameCelebrationTimer !== null) {
+      clearInterval(boardgameCelebrationTimer);
+      boardgameCelebrationTimer = null;
+    }
+
+    if (boardgameCelebrationAudioTimer !== null) {
+      clearTimeout(boardgameCelebrationAudioTimer);
+      boardgameCelebrationAudioTimer = null;
+    }
+
+    if (boardgameCelebrationAudio) {
+      try {
+        boardgameCelebrationAudio.close();
+      } catch (error) {}
+
+      boardgameCelebrationAudio = null;
+    }
+
+    if (boardgameCelebrationResizeHandler) {
+      window.removeEventListener(
+        "resize",
+        boardgameCelebrationResizeHandler
+      );
+
+      boardgameCelebrationResizeHandler = null;
+    }
+
+    if (boardgameCelebrationCanvas && boardgameCelebrationCanvas.parentNode) {
+      boardgameCelebrationCanvas.parentNode.removeChild(
+        boardgameCelebrationCanvas
+      );
+    }
+
+    boardgameCelebrationCanvas = null;
+    boardgameCelebrationContext = null;
+
+    boardgameSnowflakes = [];
+    boardgameFireworks = [];
+    boardgameConfetti = [];
+
+    gameRoot.classList.remove("boardgame-celebrating");
+  }
+
+  function playAgain() {
+    stopWinnerCelebration();
+    window.location.reload();
+  }
+
+  function handleWin(pIdx) {
+    if (boardgameGameOver) return;
+
+    if (botTurnTimer) {
+      clearTimeout(botTurnTimer);
+      botTurnTimer = null;
+    }
+
+    var pl = players[pIdx];
+
+    startWinnerCelebration();
+
+    showModal(
+      '<div class="boardgame-winner-modal">' +
+        characterImageHTML(pl.char, "boardgame-winner-character") +
+        '<p class="boardgame-winner-name">' + esc(pl.name) + ' Wins!</p>' +
+        '<p class="boardgame-winner-intro">' +
+          "Well done! You collected Santa's lost toys" +
+        '</p>' +
+        '<div class="boardgame-winner-divider"></div>' +
+        '<div class="boardgame-winner-adventure">' +
+          '<p>' +
+            'Continue the hunt in-store for your chance to <strong>WIN</strong> a family trip for 4 to Warner Bros. Studio Tour London - The Making of Harry Potter and see how filmmakers brought the magic to life.' +
+          '</p>' +
+          '<p class="boardgame-winner-competition">' +
+            '<strong>Compeition open from %th Dec 2026</strong>' +
+          '</p>' +
+          '<p class="boardgame-winner-competition footer-image">' +
+            '<img src="https://thetoyshop.com/medias/HP-logo-and-presents.png?context=bWFzdGVyfHJvb3R8MTc1Nzl8aW1hZ2UvcG5nfGFHTTFMMmhqWWk4eE1qa3hNell3T0RjMU16RTRNaTlJVUNCc2IyZHZJR0Z1WkNCd2NtVnpaVzUwY3k1d2JtY3w5YWMyMzgxMjliMjk5YTJlODA1MTljNzAwNTM4YTQwZjRjOWYyOTA0NDg3NjNhMzc4MzcxNmI4YTViYWU1OTYz" alt="footer image" >' +
+          '</p>' +
+        '</div>' +
+        '<div class="boardgame-winner-replay">' +
+          '<button type="button" class="boardgame-action-button boardgame-gold-button" ' +
+            'onclick="window.playAgain()">' +
+            'Play Again' +
+          '</button>' +
+          '<a href="https://www.thetoyshop.com/store-events" class="boardgame-action-button boardgame-gold-button">' +
+            'Find out more' +
+          '</a>' +
+        '</div>' +
+        '<p class="copyright">' +
+            '© & ™ WBEI. Publishing Rights © JKR.' +
+          '</p>' +
+      '</div>'
+    );
+  }
+
+  function showModal(html) {
+    var modalBody = $("msg-body");
+    onlineModalHtml = html;
+    publishOnlineState();
+
+    modalBody.innerHTML = html;
+
+    modalBody.classList.toggle(
+      "boardgame-wisdom-modal",
+      html.indexOf("boardgame-wisdom-card") !== -1
+    );
+
+    // Disable buttons for everyone except active player
+    var curPlayer = players[turn];
+    var isCurrentPlayer = curPlayer && !curPlayer.isBot &&
+  (onlineMode && onlineRoomId
+    ? (curPlayer.controllerUid || curPlayer.uid) === onlineUid
+    : true);
+    var actionBtns = modalBody.querySelectorAll('.boardgame-action-button, .boardgame-target-button');
+    actionBtns.forEach(function(btn) {
+      if (!isCurrentPlayer) {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.style.cursor = 'not-allowed';
+      }
+    });
+
+    $("msg").classList.add("boardgame-visible");
+  }
+
+  function closeModal() {
+    var wasWisdomCard = $("msg-body").classList.contains("boardgame-wisdom-modal");
+
+    $("msg").classList.remove("boardgame-visible");
+    onlineModalHtml = "";
+    publishOnlineState();
+
+    $("msg-body").classList.remove("boardgame-wisdom-modal");
+
+    if (wasWisdomCard) {
+      scrollGameToTop();
+    }
+  }
+
+  function toast(msg) {
+    var t = $("toast");
+
+    t.textContent = msg;
+    t.classList.add("boardgame-toast-visible");
+
+    setTimeout(function() {
+      t.classList.remove("boardgame-toast-visible");
+    }, 2200);
+  }
+
+  function applyPanelOverlap() {
+    [1, 2].forEach(function(i) {
+      var p = $("panel-" + i);
+
+      if (p && p.clientWidth) {
+        p.style.marginLeft = (-p.clientWidth * 0.01) + "px";
+      }
+    });
+  }
+
+  Array.prototype.forEach.call(
+    gameRoot.querySelectorAll(".boardgame-artwork-stage"),
+    function(img) {
+      img.addEventListener("load", applyPanelOverlap);
+    }
+  );
+
+  window.addEventListener("resize", applyPanelOverlap);
+
+  window.rollDice = function(isComputer) {
+    if (onlineMode && onlineRoomId) {
+      if (rejectOnlineOutOfTurnAction()) return;
+      if (!onlineIsHost) { sendOnlineCommand("roll"); return; }
+    }
+    rollDice(isComputer);
+  };
+  window.closeModal = closeModal;
+  window.skipActionTurn = function() {
+    if (onlineMode && onlineRoomId) {
+      if (rejectOnlineOutOfTurnAction()) return;
+      if (!onlineIsHost) { sendOnlineCommand("skip"); return; }
+    }
+    skipActionTurn();
+  };
+  window.nextTurn = function() {
+    if (onlineMode && onlineRoomId) {
+      if (rejectOnlineOutOfTurnAction()) return;
+      if (!onlineIsHost) { sendOnlineCommand("next"); return; }
+    }
+    nextTurn();
+  };
+  window.pickPlayerTarget = function(pIdx, targetIdx) {
+    if (onlineMode && onlineRoomId) {
+      if (rejectOnlineOutOfTurnAction()) return;
+      if (!onlineIsHost) { sendOnlineCommand("target", { target: targetIdx }); return; }
+    }
+    pickPlayerTarget(pIdx, targetIdx);
+  };
+  window.applyEffect = function(pIdx, effect) {
+    if (onlineMode && onlineRoomId) {
+      if (rejectOnlineOutOfTurnAction()) return;
+      if (!onlineIsHost) { sendOnlineCommand("effect", { effect: effect || null }); return; }
+    }
+    applyEffect(pIdx, effect);
+  };
+  window.checkWisdomAnswer = function(pIdx) {
+    if (onlineMode && onlineRoomId) {
+      if (rejectOnlineOutOfTurnAction()) return;
+      if (!onlineIsHost) {
+        var answerInput = $("wisdom-answer");
+        sendOnlineCommand("wisdom", { answer: answerInput ? answerInput.value : "" });
+        return;
+      }
+    }
+    checkWisdomAnswer(pIdx);
+  };
+  window.playAgain = playAgain;
+
+  function checkOnlineInviteLink() {
+    var match = window.location.search.match(/[?&]room=(\d{6})(?:&|$)/);
+
+    if (!match) return;
+
+    var pin = match[1];
+    var onlineButton = document.querySelector(
+      '#boardgame-mode-btns [data-mode="online"]'
+    );
+
+    if (!onlineButton) return;
+
+    onlineButton.click();
+
+    $("online-pin-input").value = pin;
+
+    setOnlineStatus(
+      "You've been invited to join a Woodland Christmas Adventure! " +
+      "Choose your character and press Join room."
+    );
+  }
+
+  function initWoodlandGame() {
+    initSetup();
+    checkOnlineInviteLink();
+    applyPanelOverlap();
+  }
+
+  initWoodlandGame();
+
+  window.addEventListener("pagehide", function() {
+    if (onlineConnectionRef && window._FB) {}
+  });
+
+})();
+</script>
